@@ -1,6 +1,9 @@
-﻿using LibraryManagementAPIDemo.Dtos;
+﻿using AutoMapper;
+using LibraryManagementAPIDemo.Dtos;
 using LibraryManagementAPIDemo.Dtos.AddDtos;
+using LibraryManagementAPIDemo.Dtos.GetDtos;
 using LibraryManagementAPIDemo.Dtos.UpdateDtos;
+using LibraryManagementAPIDemo.Models;
 using LibraryManagementAPIDemo.Repository.IRepository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -14,22 +17,25 @@ namespace LibraryManagementAPIDemo.Controllers
     public class MemberController : ControllerBase
     {
         private readonly IMemberRepository _memberRepository;
-        public MemberController(IMemberRepository memberRepository)
+        private readonly IMapper _mapper;
+        public MemberController(IMemberRepository memberRepository, IMapper mapper)
         {
+            _mapper = mapper;
             _memberRepository = memberRepository;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetMembers([FromQuery] PagingModel pagingModel)
+        public async Task<IActionResult> GetMembers([FromQuery] PagingModel pagingModel, string? search)
         {
             try
             {
-                var member = await _memberRepository.GetMembers(pagingModel);
-                if(member == null)
+                var member = await _memberRepository.GetMembers(pagingModel, search);
+                IEnumerable<GetMemberDto> map = _mapper.Map<IEnumerable<GetMemberDto>>(member);
+                if (map == null)
                 {
                     return NotFound();
                 }
-                return Ok(member);
+                return Ok(map);
             }
             catch (Exception) 
             { 
@@ -42,11 +48,12 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var member = _memberRepository.GetMemberById(id);
-                if (member == null)
+                GetMemberDto map = _mapper.Map<GetMemberDto>(member);
+                if (map == null)
                 {
                     return NotFound();
                 }
-                return Ok(member);
+                return Ok(map);
             }
            catch(Exception)
             {
@@ -58,7 +65,9 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                _memberRepository.AddMember(member);
+                var map = _mapper.Map<Member>(member);
+                map.Name = member.FirstName + " " + member.LastName;
+                _memberRepository.AddMember(map);
                 return NoContent();
             }
             catch (Exception)
@@ -72,7 +81,9 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                _memberRepository.UpdateMember(member);
+                var map = _mapper.Map<Member>(member);
+                map.Name = member.FirstName + " " + member.LastName;
+                _memberRepository.UpdateMember(map);
                 return NoContent();
             }
             catch (Exception)
@@ -80,19 +91,7 @@ namespace LibraryManagementAPIDemo.Controllers
                 throw new BadHttpRequestException("Bad request");
             }
         }
-        [HttpGet]
-        public async Task<IActionResult> Search(string searchMember)
-        {
-            try
-            {
-                var member = _memberRepository.Search(searchMember);
-                return Ok(member);
-            }
-            catch (Exception)
-            {
-                throw new BadHttpRequestException("Bad request");
-            }
-        }
+        
         
 
     }

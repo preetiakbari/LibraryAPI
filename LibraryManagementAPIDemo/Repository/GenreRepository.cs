@@ -13,16 +13,14 @@ namespace LibraryManagementAPIDemo.Repository
     public class GenreRepository : IGenreRepository
     {
         private readonly LibraryContext _context;
-        private readonly IMapper _mapper;
-        public GenreRepository(LibraryContext context, IMapper mapper)
+        public GenreRepository(LibraryContext context)
         {
             _context = context;
-            _mapper = mapper;
         }
-        public async Task<IEnumerable<GetGenreDto>> GetGenres(PagingModel pagingModel, string? search)
+        public async Task<IEnumerable<Genre>> GetGenres(PagingModel pagingModel, string? search)
         {
             IEnumerable<Genre> genre = await _context.Genre
-                                        .Where(g => g.Name.ToLower().Contains(search.ToLower())).ToListAsync();
+                                        .Where(g => search == null || g.Name.ToLower().Contains(search.ToLower())).ToListAsync();
             int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
             int TotalPages = (int)Math.Ceiling(genre.Count() / (double)pagingModel.PageSize);
 
@@ -30,45 +28,29 @@ namespace LibraryManagementAPIDemo.Repository
                                              .Take(pagingModel.PageSize)
                                              .ToList();
 
-            IEnumerable<GetGenreDto> mapGenre = _mapper.Map<IEnumerable<GetGenreDto>>(items);
-            if (!mapGenre.Any())
+            if (!items.Any())
             {
                 return null;
             }
-            return mapGenre;
+            return items;
         }
-        public async Task<GetGenreDto> GetGenreById(int id)
+        public async Task<Genre> GetGenreById(int id)
         {
             Genre genre = _context.Genre.Where(m => m.Id == id).FirstOrDefault();
-            GetGenreDto mapGenre = _mapper.Map<GetGenreDto>(genre);
-            return mapGenre;
+            return genre;
         }
-        public async Task<string> AddGenre(AddGenreDto genre)
+        public async Task<string> AddGenre(Genre genre)
         {
-            var mapGenre = _mapper.Map<Genre>(genre);
-            _context.Genre.Add(mapGenre);
+            _context.Genre.Add(genre);
             _context.SaveChanges();
             return "Added SuccessFully";
         }
-        public async Task<string> UpdateGenre(int id, AddGenreDto genre)
+        public async Task<string> UpdateGenre(Genre genre)
         {
-            var mapGenre = _mapper.Map<Genre>(genre);
-            mapGenre.Id = id;
-            _context.Genre.Update(mapGenre);
+            _context.Genre.Update(genre);
             _context.SaveChanges();
             return "Updated SuccessFully";
         }
-        public async Task<IEnumerable<GetGenreDto>> Search(string search)
-        {
-            IEnumerable<Genre> genre = _context.Genre
-                .Where(g => g.Name.ToLower().Contains(search.ToLower()));
-
-            IEnumerable<GetGenreDto> mapGenre = _mapper.Map<IEnumerable<GetGenreDto>>(genre);
-            if (!mapGenre.Any())
-            {
-                return null;
-            }
-            return mapGenre;
-        }
+      
     }
 }

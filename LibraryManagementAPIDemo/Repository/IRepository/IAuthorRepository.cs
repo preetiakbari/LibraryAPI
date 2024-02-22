@@ -12,6 +12,5 @@ namespace LibraryManagementAPIDemo.Repository.IRepository
         Task<Author> GetAuthorById(int id);
         Task<String> AddAuthor(Author author);
         Task<String> UpdateAuthor(Author author);
-        //Task<IEnumerable<Author>> Search(string search);
     }
 }

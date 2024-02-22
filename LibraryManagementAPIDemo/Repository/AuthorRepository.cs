@@ -52,18 +52,7 @@ namespace LibraryManagementAPIDemo.Repository
             await _context.SaveChangesAsync();
             return "Author Updated Succesfully";
         }
-        //public async Task<IEnumerable<Author>> Search(string search)
-        //{
-        //    IEnumerable<Author> author = await _context.Author
-        //        .Where(a => a.Name.ToLower().Contains(search.ToLower()) ||
-        //        a.Nationality.ToLower().Contains(search.ToLower())).ToListAsync();
-
-        //    if (!author.Any())
-        //    {
-        //        return null;
-        //    }
-        //    return author;
-        //}
+        
 
        
     }

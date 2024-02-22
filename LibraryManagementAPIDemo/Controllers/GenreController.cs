@@ -1,5 +1,7 @@
-﻿using LibraryManagementAPIDemo.Dtos;
+﻿using AutoMapper;
+using LibraryManagementAPIDemo.Dtos;
 using LibraryManagementAPIDemo.Dtos.AddDtos;
+using LibraryManagementAPIDemo.Dtos.GetDtos;
 using LibraryManagementAPIDemo.Dtos.UpdateDtos;
 using LibraryManagementAPIDemo.Models;
 using LibraryManagementAPIDemo.Repository;
@@ -17,10 +19,12 @@ namespace LibraryManagementAPIDemo.Controllers
     {
         private readonly IGenreRepository _genreRepository;
         private readonly IBookRepository _bookRepository;
-        public GenreController(IGenreRepository genreRepository, IBookRepository bookRepository)
+        private readonly IMapper _mapper;
+        public GenreController(IGenreRepository genreRepository, IBookRepository bookRepository, IMapper mapper)
         {
             _genreRepository = genreRepository;
             _bookRepository = bookRepository;
+            _mapper = mapper;
         }
 
         [HttpGet]
@@ -29,11 +33,12 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var member = await _genreRepository.GetGenres(pagingModel,search);
-                if (member == null)
+                IEnumerable<GetGenreDto> mapGenre = _mapper.Map<IEnumerable<GetGenreDto>>(member);
+                if (mapGenre == null)
                 {
                     return NotFound();
                 }
-                return Ok(member);
+                return Ok(mapGenre);
             }
             catch(Exception)
             {
@@ -46,11 +51,12 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var genre = _genreRepository.GetGenreById(id);
-                if (genre == null)
+                GetGenreDto mapGenre = _mapper.Map<GetGenreDto>(genre);
+                if (mapGenre == null)
                 {
                     return NotFound();
                 }
-                return Ok(genre);
+                return Ok(mapGenre);
             }
             catch(Exception)
             {
@@ -62,7 +68,8 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                _genreRepository.AddGenre(genre);
+                var mapGenre = _mapper.Map<Genre>(genre);
+                _genreRepository.AddGenre(mapGenre);
                 return NoContent();
             }
             catch (Exception)
@@ -72,11 +79,12 @@ namespace LibraryManagementAPIDemo.Controllers
 
         }
         [HttpPut]
-        public async Task<IActionResult> UpdateGenre([FromForm]int id,[FromForm]AddGenreDto genre)
+        public async Task<IActionResult> UpdateGenre([FromForm]UpdateGenreDto genre)
         {
             try
             {
-                _genreRepository.UpdateGenre(id,genre);
+                var mapGenre = _mapper.Map<Genre>(genre);
+                _genreRepository.UpdateGenre(mapGenre);
                 return NoContent();
             }
            catch(Exception)
@@ -84,19 +92,7 @@ namespace LibraryManagementAPIDemo.Controllers
                 throw new BadHttpRequestException("Bad request");
             }
         }
-        [HttpGet]
-        public async Task<IActionResult> Search(string searchGenre)
-        {
-            try
-            {
-                var genre = _genreRepository.Search(searchGenre);
-                return Ok(genre);
-            }
-            catch(Exception)
-            {
-                throw new BadHttpRequestException("Bad request");
-            }
-        }
+        
         //[HttpGet]
         //public async Task<IActionResult> GenreWiseBook(string genreBook, [FromQuery] PagingModel pagingModel)
         //{

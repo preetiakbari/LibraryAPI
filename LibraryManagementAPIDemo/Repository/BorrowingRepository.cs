@@ -13,22 +13,20 @@ namespace LibraryManagementAPIDemo.Repository
     public class BorrowingRepository : IBorrowingRepository
     {
         private readonly LibraryContext _context;
-        private readonly IMapper _mapper;
         private readonly IPenaltyRepository _penaltyRepository;
-        public BorrowingRepository(LibraryContext context, IMapper mapper, IPenaltyRepository penaltyRepository)
+        public BorrowingRepository(LibraryContext context,IPenaltyRepository penaltyRepository)
         {
             _context = context;
-            _mapper = mapper;
             _penaltyRepository = penaltyRepository;
         }
-        public async Task<IEnumerable<GetBorrowingDto>> GetBorrowing(DateTime? fromDate, DateTime? toDate, PagingModel pagingModel, string? search)
+        public async Task<IEnumerable<Borrowing>> GetBorrowing(DateTime? fromDate, DateTime? toDate, PagingModel pagingModel, string? search)
         {
             IEnumerable<Borrowing> borrowing = await _context.Borrowing
-                                            .Include(m => m.Member)
-                                            .Include(b => b.Book).ThenInclude(a => a.Author)
-                                            .Include(b => b.Book).ThenInclude(b => b.Genre)
-                                            .Where(g => search == null || g.Member.Name.ToLower().Contains(search.ToLower()))
-                                            .ToListAsync();
+                                        .Include(m => m.Member)
+                                        .Include(b => b.Book).ThenInclude(a => a.Author)
+                                        .Include(b => b.Book).ThenInclude(b => b.Genre)
+                                        .Where(g => search == null || g.Member.Name.ToLower().Contains(search.ToLower()))
+                                        .ToListAsync();
           
             int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
             int TotalPages = (int)Math.Ceiling(borrowing.Count() / (double)pagingModel.PageSize);
@@ -44,63 +42,55 @@ namespace LibraryManagementAPIDemo.Repository
                 {
                    
                     var borrowingInRange = borrowing.Where(a => a.BorrowDate.Date >= fromDate).ToList();
-                    IEnumerable<GetBorrowingDto> mapBorrowingFilter = _mapper.Map<IEnumerable<GetBorrowingDto>>(borrowingInRange);
-                    return mapBorrowingFilter;
+                    return borrowingInRange;
                 }
                 else if(toDate != null)
                 {
                    
                     var borrowingInRange = borrowing.Where(a =>  a.BorrowDate.Date <= toDate).ToList();
-                    IEnumerable<GetBorrowingDto> mapBorrowingFilter = _mapper.Map<IEnumerable<GetBorrowingDto>>(borrowingInRange);
-                    return mapBorrowingFilter;
+                    return borrowingInRange;
                 }
                 else
                 {
                     var borrowingInRange = borrowing.Where(a => a.BorrowDate.Date >= fromDate && a.BorrowDate.Date <= toDate).ToList();
-                    IEnumerable<GetBorrowingDto> mapBorrowingFilter = _mapper.Map<IEnumerable<GetBorrowingDto>>(borrowingInRange);
-                    return mapBorrowingFilter;
+                    return borrowingInRange;
                 }
             }
-            IEnumerable<GetBorrowingDto> mapBorrowing = _mapper.Map<IEnumerable<GetBorrowingDto>>(items);
-            if (!mapBorrowing.Any())
+            if (!items.Any())
             {
                 return null;
             }
-            return mapBorrowing;
+            return items;
         }
-        public async Task <GetBorrowingDto> GetBorrowingById(int id)
+        public async Task<Borrowing> GetBorrowingById(int id)
         {
             Borrowing borrowing = _context.Borrowing.Where(b => b.Id == id)
                                 .Include(m => m.Member)
                                 .Include(b => b.Book).ThenInclude(a => a.Author)
                                 .Include(b => b.Book).ThenInclude(b => b.Genre)
                                 .FirstOrDefault();
-            GetBorrowingDto mapBorrowing = _mapper.Map<GetBorrowingDto>(borrowing);
-            return mapBorrowing;
+            return borrowing;
         }
-        public async Task<string> AddBorrowing(AddBorrowingDto borrowing)
+        public async Task<string> AddBorrowing(Borrowing borrowing)
         {
-            var mapBorrowing = _mapper.Map<Borrowing>(borrowing);
-            _context.Borrowing.Add(mapBorrowing);
+            _context.Borrowing.Add(borrowing);
             _context.SaveChanges();
             return "Added SuccessFully";
         }
-        public async Task<string> UpdateBorrowing(UpdateBorrowingDto borrowing)
+        public async Task<string> UpdateBorrowing(Borrowing borrowing)
         {
             if (borrowing.IsReturned == true && DateTime.Now > borrowing.ReturnDate)
             {
-                AddPenaltyDto addPenaltyDto = new AddPenaltyDto();
-                addPenaltyDto.BorrowingId = borrowing.Id;
-                addPenaltyDto.Amount = 10;
-                addPenaltyDto.IssueDate = DateTime.Now;
-                addPenaltyDto.IsPaid = false;
-                addPenaltyDto.PaidDate = null;
-                _penaltyRepository.AddPenalty(addPenaltyDto);
+                Penalty addPenalty = new Penalty();
+                addPenalty.BorrowingId = borrowing.Id;
+                addPenalty.Amount = 10;
+                addPenalty.IssueDate = DateTime.Now;
+                addPenalty.IsPaid = false;
+                addPenalty.PaidDate = null;
+                _penaltyRepository.AddPenalty(addPenalty);
 
             }
-            var mapBorrowing = _mapper.Map<Borrowing>(borrowing);
-            _context.Borrowing.Update(mapBorrowing);
-            
+            _context.Borrowing.Update(borrowing);
             _context.SaveChanges();
             return "Updated SuccessFully";
         }

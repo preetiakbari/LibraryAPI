@@ -1,5 +1,7 @@
-﻿using LibraryManagementAPIDemo.Dtos;
+﻿using AutoMapper;
+using LibraryManagementAPIDemo.Dtos;
 using LibraryManagementAPIDemo.Dtos.AddDtos;
+using LibraryManagementAPIDemo.Dtos.GetDtos;
 using LibraryManagementAPIDemo.Dtos.UpdateDtos;
 using LibraryManagementAPIDemo.Repository.IRepository;
 using Microsoft.AspNetCore.Authorization;
@@ -15,11 +17,13 @@ namespace LibraryManagementAPIDemo.Controllers
         private readonly IBookRepository _bookRepository;
         private readonly IBorrowingRepository _borrwingRepository;
         private readonly IFileReadBytesRepository _fileReadBytesRepository;
-        public BookController(IBookRepository bookRepository, IBorrowingRepository borrowingRepository, IFileReadBytesRepository fileReadBytesRepository)
+        private readonly IMapper _mapper;
+        public BookController(IBookRepository bookRepository, IBorrowingRepository borrowingRepository, IFileReadBytesRepository fileReadBytesRepository, IMapper mapper)
         {
             _borrwingRepository = borrowingRepository;
             _bookRepository = bookRepository;
             _fileReadBytesRepository = fileReadBytesRepository;
+            _mapper = mapper;
         }
 
         [HttpGet]
@@ -28,11 +32,12 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var book = await _bookRepository.GetBooks(pagingModel,search);
-                if (book == null)
+                IEnumerable<GetBookDto> map = _mapper.Map<IEnumerable<GetBookDto>>(book);
+                if (map == null)
                 {
                     return NotFound();
                 }
-                return Ok(book);
+                return Ok(map);
             }
             catch (Exception)
             {
@@ -45,11 +50,12 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var book = await _bookRepository.GetBookById(id);
-                if (book == null)
+                GetBookDto map = _mapper.Map<GetBookDto>(book);
+                if (map == null)
                 {
                     return NotFound();
                 }
-                return Ok(book);
+                return Ok(map);
             }
             catch (Exception)
             {
@@ -83,20 +89,7 @@ namespace LibraryManagementAPIDemo.Controllers
                 throw new BadHttpRequestException("Bad request");
             }
         }
-        //[HttpGet]
-        //public async Task<IActionResult> Search(string search)
-        //{
-        //    try
-        //    {
-        //        var book = await _bookRepository.Search(search);
-        //        return Ok(book);
-        //    }
-        //    catch (Exception)
-        //    {
-        //        throw new BadHttpRequestException("Bad request");
-        //    }
-        //}
-
+       
         [HttpGet]
         public async Task<IActionResult> BookAvailable(string Title, [FromQuery] PagingModel pagingModel, DateTime? fromDate, DateTime? toDate,string? search)
         {

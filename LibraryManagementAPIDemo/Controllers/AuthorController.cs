@@ -35,11 +35,11 @@ namespace LibraryManagementAPIDemo.Controllers
             {
                 var author = await _authorRepository.GetAuthors(pagingModel, search);
                 IEnumerable<GetAuthorDto> map = _mapper.Map<IEnumerable<GetAuthorDto>>(author);
-                if (author == null)
+                if (map == null)
                 {
                     return NotFound();
                 }
-                return Ok(author);
+                return Ok(map);
             }
             catch (Exception)
             {

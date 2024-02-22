@@ -14,19 +14,18 @@ namespace LibraryManagementAPIDemo.Repository
     public class PenaltyRepository : IPenaltyRepository
     {
         private readonly LibraryContext _context;
-        private readonly IMapper _mapper;
-        public PenaltyRepository(LibraryContext context, IMapper mapper)
+        public PenaltyRepository(LibraryContext context)
         {
             _context = context;
-            _mapper = mapper;
         }
-        public async Task<IEnumerable<GetPenaltyDto>> GetPenalty(PagingModel pagingModel)
+        public async Task<IEnumerable<Penalty>> GetPenalty(PagingModel pagingModel, string? search)
         {
             IEnumerable<Penalty> penalty = await _context.Penalty
                                             .Include(b => b.Borrowing).ThenInclude(m => m.Member)
                                             .Include(b => b.Borrowing).ThenInclude(b => b.Book)
                                             .Include(b => b.Borrowing).ThenInclude(b => b.Book).ThenInclude(g => g.Genre)
-                                            .Include(b => b.Borrowing).ThenInclude(b => b.Book).ThenInclude(g => g.Author).ToListAsync();
+                                            .Include(b => b.Borrowing).ThenInclude(b => b.Book).ThenInclude(g => g.Author)
+                                            .ToListAsync();
 
             int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
             int TotalPages = (int)Math.Ceiling(penalty.Count() / (double)pagingModel.PageSize);
@@ -34,35 +33,33 @@ namespace LibraryManagementAPIDemo.Repository
             IEnumerable<Penalty> items = penalty.Skip((CurrentPage - 1) * pagingModel.PageSize)
                                              .Take(pagingModel.PageSize)
                                              .ToList();
-            IEnumerable<GetPenaltyDto> map = _mapper.Map<IEnumerable<GetPenaltyDto>>(items);
-            if (!map.Any())
+            
+            if (!items.Any())
             {
                 return null;
             }
-            return map;
+            return items;
         }
-        public async Task<GetPenaltyDto> GetPenaltyById(int id)
+        public async Task<Penalty> GetPenaltyById(int id)
         {
             Penalty penalty = _context.Penalty.Where(m => m.Id == id)
                                 .Include(b => b.Borrowing).ThenInclude(m => m.Member)
                                 .Include(b => b.Borrowing).ThenInclude(b => b.Book)
                                 .Include(b => b.Borrowing).ThenInclude(b => b.Book).ThenInclude(g => g.Genre)
                                 .Include(b => b.Borrowing).ThenInclude(b => b.Book).ThenInclude(g => g.Author).FirstOrDefault();
-            GetPenaltyDto map = _mapper.Map<GetPenaltyDto>(penalty);
-            return map;
+            
+            return penalty;
         }
-        public async Task<string> AddPenalty(AddPenaltyDto penalty)
+        public async Task<string> AddPenalty(Penalty penalty)
         {
-            var map = _mapper.Map<Penalty>(penalty);
-            _context.Penalty.Add(map);
-            _context.SaveChanges();
+            _context.Penalty.Add(penalty);
+            await _context.SaveChangesAsync();
             return "Added SuccessFully";
         }
-        public async Task<string> UpdatePenalty(UpdatePenaltyDto penalty)
+        public async Task<string> UpdatePenalty(Penalty penalty)
         {
-            var map = _mapper.Map<Penalty>(penalty);
-            _context.Penalty.Update(map);
-            _context.SaveChanges();
+            _context.Penalty.Update(penalty);
+           await _context.SaveChangesAsync();
             return "Updated SuccessFully";
         }
        

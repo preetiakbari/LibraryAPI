@@ -1,6 +1,9 @@
-﻿using LibraryManagementAPIDemo.Dtos;
+﻿using AutoMapper;
+using LibraryManagementAPIDemo.Dtos;
 using LibraryManagementAPIDemo.Dtos.AddDtos;
+using LibraryManagementAPIDemo.Dtos.GetDtos;
 using LibraryManagementAPIDemo.Dtos.UpdateDtos;
+using LibraryManagementAPIDemo.Models;
 using LibraryManagementAPIDemo.Repository;
 using LibraryManagementAPIDemo.Repository.IRepository;
 using Microsoft.AspNetCore.Authorization;
@@ -15,9 +18,11 @@ namespace LibraryManagementAPIDemo.Controllers
     public class BorrowingController : ControllerBase
     {
         private readonly IBorrowingRepository _borrowingRepository;
-        public BorrowingController(IBorrowingRepository borrowingRepository)
+        private readonly IMapper _mapper;
+        public BorrowingController(IBorrowingRepository borrowingRepository,IMapper mapper)
         {
             _borrowingRepository = borrowingRepository;
+            _mapper = mapper;
         }
         [HttpGet]
         public async Task<IActionResult> GetBorrowing([FromQuery]PagingModel pagingModel, DateTime? fromDate, DateTime? toDate, string? search)
@@ -25,11 +30,12 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var borrowing = await _borrowingRepository.GetBorrowing(fromDate,toDate,pagingModel,search);
-                if (borrowing == null)
+                IEnumerable<GetBorrowingDto> mapBorrowing = _mapper.Map<IEnumerable<GetBorrowingDto>>(borrowing);
+                if (mapBorrowing == null)
                 {
                     return NotFound();
                 }
-                return Ok(borrowing);
+                return Ok(mapBorrowing);
             }
             catch (Exception)
             {
@@ -42,11 +48,12 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var borrowing = _borrowingRepository.GetBorrowingById(id);
-                if (borrowing == null)
+                GetBorrowingDto mapBorrowing = _mapper.Map<GetBorrowingDto>(borrowing);
+                if (mapBorrowing == null)
                 {
                     return NotFound();
                 }
-                return Ok(borrowing);
+                return Ok(mapBorrowing);
             }
             catch (Exception)
             {
@@ -58,7 +65,8 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                _borrowingRepository.AddBorrowing(borrowing);
+                var mapBorrowing = _mapper.Map<Borrowing>(borrowing);
+                _borrowingRepository.AddBorrowing(mapBorrowing);
                 return NoContent();
             }
             catch (Exception)
@@ -72,7 +80,8 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                _borrowingRepository.UpdateBorrowing(borrowing);
+                var mapBorrowing = _mapper.Map<Borrowing>(borrowing);
+                _borrowingRepository.UpdateBorrowing(mapBorrowing);
                 return NoContent();
             }
             catch (Exception)

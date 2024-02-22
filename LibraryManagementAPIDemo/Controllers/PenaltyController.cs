@@ -1,6 +1,9 @@
-﻿using LibraryManagementAPIDemo.Dtos;
+﻿using AutoMapper;
+using LibraryManagementAPIDemo.Dtos;
 using LibraryManagementAPIDemo.Dtos.AddDtos;
+using LibraryManagementAPIDemo.Dtos.GetDtos;
 using LibraryManagementAPIDemo.Dtos.UpdateDtos;
+using LibraryManagementAPIDemo.Models;
 using LibraryManagementAPIDemo.Repository.IRepository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -15,22 +18,25 @@ namespace LibraryManagementAPIDemo.Controllers
     {
 
         private readonly IPenaltyRepository _penaltyRepository;
-        public PenaltyController(IPenaltyRepository penaltyRepository)
+        private readonly IMapper _mapper;
+        public PenaltyController(IPenaltyRepository penaltyRepository, IMapper mapper)
         {
             _penaltyRepository = penaltyRepository;
+            _mapper = mapper;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllPenalty([FromQuery]PagingModel pagingModel)
+        public async Task<IActionResult> GetAllPenalty([FromQuery]PagingModel pagingModel, string? search)
         {
             try
             {
-                var penalty =  await _penaltyRepository.GetPenalty(pagingModel);
-                if (penalty == null)
+                var penalty =  await _penaltyRepository.GetPenalty(pagingModel, search);
+                IEnumerable<GetPenaltyDto> map = _mapper.Map<IEnumerable<GetPenaltyDto>>(penalty);
+                if (map == null)
                 {
                     return NotFound();
                 }
-                return Ok(penalty);
+                return Ok(map);
             }
             catch (Exception)
             {
@@ -43,11 +49,12 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var penalty = _penaltyRepository.GetPenaltyById(id);
-                if (penalty == null)
+                GetPenaltyDto map = _mapper.Map<GetPenaltyDto>(penalty);
+                if (map == null)
                 {
                     return NotFound();
                 }
-                return Ok(penalty);
+                return Ok(map);
             }
             catch(Exception)
             {
@@ -59,7 +66,8 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                _penaltyRepository.AddPenalty(penalty);
+                var map = _mapper.Map<Penalty>(penalty);
+                _penaltyRepository.AddPenalty(map);
                 return NoContent();
             }
             catch (Exception)
@@ -72,7 +80,8 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                _penaltyRepository.UpdatePenalty(penalty);
+                var map = _mapper.Map<Penalty>(penalty);
+                _penaltyRepository.UpdatePenalty(map);
                 return NoContent();
             }
             catch(Exception)

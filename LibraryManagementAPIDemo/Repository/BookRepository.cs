@@ -21,7 +21,7 @@ namespace LibraryManagementAPIDemo.Repository
             _context = context;
             _mapper = mapper;
         }
-        public async Task<IEnumerable<GetBookDto>> GetBooks(PagingModel pagingModel, string? search)
+        public async Task<IEnumerable<Book>> GetBooks(PagingModel pagingModel, string? search)
         {
             IEnumerable<Book> book = await _context.Book
                                 .Include(a => a.Author)
@@ -35,20 +35,19 @@ namespace LibraryManagementAPIDemo.Repository
                                              .Take(pagingModel.PageSize)
                                              .ToList();
 
-            IEnumerable<GetBookDto> map = _mapper.Map<IEnumerable<GetBookDto>>(items);
-            if (!map.Any())
+            if (!items.Any())
             {
                 return null;
             }
-            return map;
+            return items;
         }
-        public async Task<GetBookDto> GetBookById(int id)
+        public async Task<Book> GetBookById(int id)
         {
             Book book = _context.Book.Where(m => m.Id == id)
                        .Include(a => a.Author)
                        .Include(g => g.Genre).FirstOrDefault();
-            GetBookDto map = _mapper.Map<GetBookDto>(book);
-            return map;
+            
+            return book;
         }
         public async Task<string> AddBook(AddBookDto book)
         {
@@ -108,18 +107,7 @@ namespace LibraryManagementAPIDemo.Repository
             _context.SaveChanges();
             return "Book Updated Succesfully";
         }
-        //public async Task<IEnumerable<GetBookDto>> Search(string search)
-        //{
-        //    IEnumerable<Book> book = _context.Book
-        //        .Where(a => a.Title.ToLower().Contains(search.ToLower()));
-
-        //    IEnumerable<GetBookDto> map = _mapper.Map<IEnumerable<GetBookDto>>(book);
-        //    if (!map.Any())
-        //    {
-        //        return null;
-        //    }
-        //    return map;
-        //}
+       
         
     }
 }
