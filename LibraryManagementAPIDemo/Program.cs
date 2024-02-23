@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Serilog;
 using Swashbuckle.AspNetCore.Filters;
 
 namespace LibraryManagementAPIDemo
@@ -19,6 +20,16 @@ namespace LibraryManagementAPIDemo
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+            builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+
+            var logger = new LoggerConfiguration()
+                      .ReadFrom.Configuration(builder.Configuration)
+                      .Enrich.FromLogContext()
+                      .CreateLogger();
+
+            builder.Logging.ClearProviders();
+            builder.Logging.AddSerilog(logger);
+            //builder.Host.UseSerilog();  
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -51,8 +62,7 @@ namespace LibraryManagementAPIDemo
 
             builder.Services.AddDbContext<LibraryContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("Connection")));
 
-            builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies().Where(p => !p.IsDynamic));
-
+            builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
             builder.Services.AddScoped<IBookRepository, BookRepository>();
@@ -74,10 +84,10 @@ namespace LibraryManagementAPIDemo
             app.UseHttpsRedirection();
 
             app.ConfigureExceptionHandler();
-
+            
             app.UseAuthentication();
             app.UseAuthorization();
-
+            app.UseMiddleware<LogMiddleware>();
             app.MapControllers();
 
             app.Run();
