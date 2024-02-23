@@ -20,7 +20,6 @@ namespace LibraryManagementAPIDemo.Repository
             int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
             int TotalPages = (int)Math.Ceiling(author.Count() / (double)pagingModel.PageSize);
 
-            string? abc = null;
 
             IEnumerable<Author> items = author.Skip((CurrentPage - 1) * pagingModel.PageSize)
                                              .Take(pagingModel.PageSize)
