@@ -1,9 +1,5 @@
-﻿using AutoMapper;
-using LibraryManagementAPIDemo.Contexts;
+﻿using LibraryManagementAPIDemo.Contexts;
 using LibraryManagementAPIDemo.Dtos;
-using LibraryManagementAPIDemo.Dtos.AddDtos;
-using LibraryManagementAPIDemo.Dtos.GetDtos;
-using LibraryManagementAPIDemo.Dtos.UpdateDtos;
 using LibraryManagementAPIDemo.Models;
 using LibraryManagementAPIDemo.Repository.IRepository;
 using Microsoft.EntityFrameworkCore;
@@ -19,16 +15,18 @@ namespace LibraryManagementAPIDemo.Repository
         }
         public async Task<IEnumerable<Author>> GetAuthors(PagingModel pagingModel, string? search)
         {
-            IEnumerable<Author> author = await _context.Author.Where(a => search == null|| a.Name.ToLower().Contains(search.ToLower()) || a.Nationality.ToLower().Contains(search.ToLower())).ToListAsync();
-           
+            IEnumerable<Author> author = await _context.Author.Where(a => search == null || a.Name.ToLower().Contains(search.ToLower()) || a.Nationality.ToLower().Contains(search.ToLower())).ToListAsync();
+
             int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
             int TotalPages = (int)Math.Ceiling(author.Count() / (double)pagingModel.PageSize);
+
+            string? abc = null;
 
             IEnumerable<Author> items = author.Skip((CurrentPage - 1) * pagingModel.PageSize)
                                              .Take(pagingModel.PageSize)
                                              .ToList();
 
-            
+
             if (!items.Any())
             {
                 return null;
@@ -52,8 +50,8 @@ namespace LibraryManagementAPIDemo.Repository
             await _context.SaveChangesAsync();
             return "Author Updated Succesfully";
         }
-        
 
-       
+
+
     }
 }
