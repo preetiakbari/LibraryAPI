@@ -39,7 +39,7 @@ namespace LibraryManagementAPIDemo.Controllers
             }
             catch (Exception) 
             { 
-                throw new BadHttpRequestException("Bad request");
+                throw;
             }
         }
         [HttpGet]   
@@ -57,7 +57,7 @@ namespace LibraryManagementAPIDemo.Controllers
             }
            catch(Exception)
             {
-                throw new BadHttpRequestException("Bad request");
+                throw;
             }
         }
         [HttpPost]
@@ -72,7 +72,7 @@ namespace LibraryManagementAPIDemo.Controllers
             }
             catch (Exception)
             {
-                throw new BadHttpRequestException("Bad request");
+                throw;
             }
 
         }
@@ -88,7 +88,7 @@ namespace LibraryManagementAPIDemo.Controllers
             }
             catch (Exception)
             {
-                throw new BadHttpRequestException("Bad request");
+                throw;
             }
         }
         

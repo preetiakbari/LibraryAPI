@@ -1,15 +1,18 @@
 ﻿using System.Diagnostics.Contracts;
 using System.Diagnostics.Contracts;
+using System.Security.Claims;
 using AutoMapper;
 using LibraryManagementAPIDemo.Dtos;
 using LibraryManagementAPIDemo.Dtos.AddDtos;
 using LibraryManagementAPIDemo.Dtos.GetDtos;
 using LibraryManagementAPIDemo.Dtos.UpdateDtos;
+using LibraryManagementAPIDemo.Middleware;
 using LibraryManagementAPIDemo.Models;
 using LibraryManagementAPIDemo.Repository.IRepository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Serilog.Context;
 
 namespace LibraryManagementAPIDemo.Controllers
 {
@@ -19,13 +22,13 @@ namespace LibraryManagementAPIDemo.Controllers
     public class AuthorController : ControllerBase
     {
         private readonly IAuthorRepository _authorRepository;
-        private readonly IBookRepository _bookRepository;
         private readonly IMapper _mapper;
-        public AuthorController(IAuthorRepository authorRepository, IBookRepository bookRepository, IMapper mapper)
+        private readonly IHttpContextAccessor _contextAccessor;
+        public AuthorController(IAuthorRepository authorRepository, IMapper mapper, IHttpContextAccessor contextAccessor)
         {
             _authorRepository = authorRepository;
-            _bookRepository = bookRepository;
             _mapper = mapper;
+            _contextAccessor = contextAccessor;
         }
 
         [HttpGet]
@@ -55,13 +58,14 @@ namespace LibraryManagementAPIDemo.Controllers
                 GetAuthorDto map = _mapper.Map<GetAuthorDto>(author);
                 if (map == null)
                 {
-                    return NotFound();
+                    //return NotFound();
+                    throw new NotFoundException("Not Found");
                 }
                 return Ok(map);
             }
             catch (Exception)
             {
-                throw new BadHttpRequestException("Bad request");
+                throw;
             }
         }
         [HttpPost]
@@ -69,6 +73,8 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
+                LogContext.PushProperty("UserName", _contextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.Name));
+                Serilog.Log.Information("User Added");
                 var map = _mapper.Map<Author>(author);
                 map.Name = author.FirstName + " " + author.LastName;
                 _authorRepository.AddAuthor(map);
@@ -76,7 +82,7 @@ namespace LibraryManagementAPIDemo.Controllers
             }
             catch (Exception)
             {
-                throw new BadHttpRequestException("Bad request");
+                throw;
             }
 
         }
@@ -92,10 +98,10 @@ namespace LibraryManagementAPIDemo.Controllers
             }
             catch (Exception)
             {
-                throw new BadHttpRequestException("Bad request");
+                throw;
             }
         }
-      
+
         //#region Authorwise Book
         //[HttpGet]
         //public async Task<IActionResult> AuthorWiseBook(string authorName, [FromQuery] PagingModel pagingModel)
@@ -109,7 +115,7 @@ namespace LibraryManagementAPIDemo.Controllers
         //    }
         //    catch (Exception)
         //    {
-        //        throw new BadHttpRequestException("Bad request");
+        //        throw;
         //    }
         //}
         //#endregion

@@ -1,5 +1,7 @@
 ﻿using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
+using Serilog;
+using Serilog.Context;
 
 namespace LibraryManagementAPIDemo.Middleware
 {
@@ -23,6 +25,8 @@ namespace LibraryManagementAPIDemo.Middleware
                             BadRequestException => StatusCodes.Status400BadRequest,
                             _ => StatusCodes.Status500InternalServerError
                         };
+
+                        Log.Error(contextFeature.Error.Message);
 
                         await context.Response.WriteAsync(new ErrorDetails()
                         {

@@ -49,61 +49,20 @@ namespace LibraryManagementAPIDemo.Repository
             
             return book;
         }
-        public async Task<string> AddBook(AddBookDto book)
+        public async Task<string> AddBook(Book book)
         {
             if (book == null)
             {
                 return "Upload book image";
             };
-            var mapBook = _mapper.Map<Book>(book);
-
-           
-            if (book.formFile is not null)
-            {
-                var directoryPath = Directory.GetCurrentDirectory() + "\\uploads";
-
-                if (!Directory.Exists(directoryPath))
-                {
-                    Directory.CreateDirectory(directoryPath);
-                }
-                var filePath = Path.Combine(directoryPath, book.formFile.FileName);
-
-                using (var stream = new FileStream(filePath, FileMode.CreateNew, FileAccess.ReadWrite))
-                {
-                    await book.formFile.CopyToAsync(stream);
-                }
-
-                mapBook.BookImage = filePath;
-            }
-
-            _context.Book.Add(mapBook);
+            _context.Book.Add(book);
             await _context.SaveChangesAsync();
-
             return "Book Added Successfully";
         }
 
-        public async Task<String> UpdateBook(UpdateBookDto book)
+        public async Task<String> UpdateBook(Book book)
         {
-            var map = _mapper.Map<Book>(book);
-            if (book.formFile is not null)
-            {
-                var directoryPath = Directory.GetCurrentDirectory() + "\\uploads";
-
-                if (!Directory.Exists(directoryPath))
-                {
-                    Directory.CreateDirectory(directoryPath);
-                }
-                var filePath = Path.Combine(directoryPath, book.formFile.FileName);
-
-                using (var stream = new FileStream(filePath, FileMode.CreateNew, FileAccess.ReadWrite))
-                {
-                    await book.formFile.CopyToAsync(stream);
-                }
-
-                map.BookImage = filePath;
-            }
-            
-            _context.Book.Update(map);
+            _context.Book.Update(book);
             _context.SaveChanges();
             return "Book Updated Succesfully";
         }

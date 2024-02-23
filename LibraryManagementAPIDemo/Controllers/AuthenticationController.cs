@@ -10,7 +10,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Logging;
 using Microsoft.IdentityModel.Tokens;
+using Serilog;
 
 namespace LibraryManagementAPIDemo.Controllers
 {
@@ -22,17 +24,18 @@ namespace LibraryManagementAPIDemo.Controllers
         private readonly IConfiguration _config;
 
         private readonly LibraryContext _context;
-        private readonly IAuthenticationRepository _authenticationrepository;
-        public AuthenticationController(IConfiguration configuration, LibraryContext context, IAuthenticationRepository authenticationrepository)
+        private readonly IAuthenticationRepository _authenticationRepository;
+        private readonly ILogger<AuthenticationController> _logger;
+        public AuthenticationController(IConfiguration configuration, LibraryContext context, IAuthenticationRepository authenticationRepository, ILogger<AuthenticationController> logger)
         {
             _config = configuration;
             _context = context;
-            _authenticationrepository = authenticationrepository;
-
+            _authenticationRepository = authenticationRepository;
+            _logger = logger;
         }
 
 
-       // [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
         [HttpPost("Register")]
         public async Task<IActionResult> Register([FromForm] UserDto request)
         {
@@ -49,7 +52,7 @@ namespace LibraryManagementAPIDemo.Controllers
                 PasswordSalt = PasswordSalt,
                 role = request.role
             };
-            _authenticationrepository.AddUser(users);
+            _authenticationRepository.AddUser(users);
 
 
             return Ok("User Registered successfully");
@@ -58,16 +61,17 @@ namespace LibraryManagementAPIDemo.Controllers
 
 
         [HttpPost("Login")]
-        public async Task<ActionResult<string>> Login([FromForm] UserDto request)
+        public async Task<ActionResult<string>> Login([FromForm] UserDto request)   
         {
             var user = _context.User.FirstOrDefault(x => x.UserName.ToLower() == request.UserName.ToLower());
             if (user.UserName == null)
             {
                 throw new BadHttpRequestException("User not found");
-            }
+            }   
 
             if (!VerifyPassword(request.Password, user.PasswordHash, user.PasswordSalt))
             {
+                _logger.LogError("Wrong Password");
                 throw new BadHttpRequestException("Wrong Password");
             }
             string token = CreateToken(user);
@@ -82,13 +86,15 @@ namespace LibraryManagementAPIDemo.Controllers
             List<Claim> claims = new List<Claim>();
             if (user.role == "Admin")
             {
-                claims.Add(new Claim(ClaimTypes.Name, user.role));
+                claims.Add(new Claim(ClaimTypes.Name, user.UserName));
                 claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+                claims.Add(new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()));
             }
             else
             {
-                claims.Add(new Claim(ClaimTypes.Name, user.role));
+                claims.Add(new Claim(ClaimTypes.Name, user.UserName));
                 claims.Add(new Claim(ClaimTypes.Role, "user"));
+                claims.Add(new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()));
             }
 
             var key = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(_config.GetSection("AppSettings:Token").Value));

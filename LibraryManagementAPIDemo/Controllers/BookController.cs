@@ -3,6 +3,7 @@ using LibraryManagementAPIDemo.Dtos;
 using LibraryManagementAPIDemo.Dtos.AddDtos;
 using LibraryManagementAPIDemo.Dtos.GetDtos;
 using LibraryManagementAPIDemo.Dtos.UpdateDtos;
+using LibraryManagementAPIDemo.Models;
 using LibraryManagementAPIDemo.Repository.IRepository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -41,7 +42,7 @@ namespace LibraryManagementAPIDemo.Controllers
             }
             catch (Exception)
             {
-                throw new BadHttpRequestException("Bad request");
+                throw;
             }
         }
         [HttpGet]
@@ -59,7 +60,7 @@ namespace LibraryManagementAPIDemo.Controllers
             }
             catch (Exception)
             {
-                throw new BadHttpRequestException("Bad request");
+                throw;
             }
         }
         [HttpPost]
@@ -67,12 +68,32 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                await _bookRepository.AddBook(book);
+                var mapBook = _mapper.Map<Book>(book);
+
+
+                if (book.formFile is not null)
+                {
+                    var directoryPath = Directory.GetCurrentDirectory() + "\\uploads";
+
+                    if (!Directory.Exists(directoryPath))
+                    {
+                        Directory.CreateDirectory(directoryPath);
+                    }
+                    var filePath = Path.Combine(directoryPath, book.formFile.FileName);
+
+                    using (var stream = new FileStream(filePath, FileMode.CreateNew, FileAccess.ReadWrite))
+                    {
+                        await book.formFile.CopyToAsync(stream);
+                    }
+
+                    mapBook.BookImage = filePath;
+                }
+                await _bookRepository.AddBook(mapBook);
                 return NoContent();
             }
             catch (Exception)
             {
-                throw new BadHttpRequestException("Bad request");
+                throw;
             }
 
         }
@@ -81,33 +102,67 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                await _bookRepository.UpdateBook(book);
+                var map = _mapper.Map<Book>(book);
+                if (book.formFile is not null)
+                {
+                    var directoryPath = Directory.GetCurrentDirectory() + "\\uploads";
+
+                    if (!Directory.Exists(directoryPath))
+                    {
+                        Directory.CreateDirectory(directoryPath);
+                    }
+                    var filePath = Path.Combine(directoryPath, book.formFile.FileName);
+
+                    using (var stream = new FileStream(filePath, FileMode.CreateNew, FileAccess.ReadWrite))
+                    {
+                        await book.formFile.CopyToAsync(stream);
+                    }
+
+                    map.BookImage = filePath;
+                }
+                await _bookRepository.UpdateBook(map);
                 return NoContent();
             }
             catch (Exception)
             {
-                throw new BadHttpRequestException("Bad request");
+                throw;
             }
         }
        
         [HttpGet]
         public async Task<IActionResult> BookAvailable(string Title, [FromQuery] PagingModel pagingModel, DateTime? fromDate, DateTime? toDate,string? search)
         {
-            var totalBook = await _bookRepository.GetBooks(pagingModel,search);
-            var totalBook1 = totalBook.Where(b => b.Title.ToLower() == Title.ToLower()).FirstOrDefault().TotalCopies;
-            var availableBook = await _borrwingRepository.GetBorrowing(fromDate, toDate, pagingModel,search);
-            var availableBook1 = availableBook.Where(b => b.Book.Title.ToLower() == Title.ToLower() &&
-                                                b.ReturnDate == null).Count();
+            try
+            {
+                var totalBook = await _bookRepository.GetBooks(pagingModel, search);
+                var totalBook1 = totalBook.Where(b => b.Title.ToLower() == Title.ToLower()).FirstOrDefault().TotalCopies;
+                var availableBook = await _borrwingRepository.GetBorrowing(fromDate, toDate, pagingModel, search);
+                var availableBook1 = availableBook.Where(b => b.Book.Title.ToLower() == Title.ToLower() &&
+                                                    b.ReturnDate == null).Count();
 
-            var book = totalBook1 - availableBook1;
-            return Ok($"Total Available Book : {book}");
+                var book = totalBook1 - availableBook1;
+                return Ok($"Total Available Book : {book}");
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
 
         }
         [HttpGet]
         public async Task<string> DownloadFile(string url)
         {
-            string result = await _fileReadBytesRepository.DownloadFile(url);
-            return result;
+            try
+            {
+                string result = await _fileReadBytesRepository.DownloadFile(url);
+                return result;
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
         }
 
     }

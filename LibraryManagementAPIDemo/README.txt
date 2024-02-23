@@ -114,3 +114,23 @@ public class LibraryStaff
             //var bytes = await System.IO.File.ReadAllBytesAsync(filePath);
             //return File(bytes, contentType, Path.GetFileName(filePath));
         }
+
+        "Serilog": {
+"Using": [ "Serilog. Sinks.MSSqlServer" ],
+"MinimumLevel": {
+"Default": "Information",
+"Override": {
+"Microsoft": "Error"
+"WriteTo": [
+{
+"Name": "MSSqlServer",
+"Args": {
+"connectionString": "Data Source=(localdb)\\MSSQLLocalDB; Integrated Security=true; Database-MyDatabase",
+"tableName": "Logs",
+"autoCreateSqlTable": true
+}
+"Name": "MSSqlServer",
+        "Args": {
+          "connectionString": "Server=DESKTOP-6TEOK7F;Database=LibraryAPI;Trusted_Connection=True;TrustServerCertificate=True;",
+          "tableName": "Logs",
+          "autoCreateSqlTable": true
