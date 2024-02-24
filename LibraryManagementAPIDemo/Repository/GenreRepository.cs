@@ -41,14 +41,14 @@ namespace LibraryManagementAPIDemo.Repository
         }
         public async Task<string> AddGenre(Genre genre)
         {
-            _context.Genre.Add(genre);
-            _context.SaveChanges();
+            await _context.Genre.AddAsync(genre);
+            await _context.SaveChangesAsync();
             return "Added SuccessFully";
         }
         public async Task<string> UpdateGenre(Genre genre)
         {
             _context.Genre.Update(genre);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
             return "Updated SuccessFully";
         }
       

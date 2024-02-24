@@ -15,6 +15,8 @@ namespace LibraryManagementAPIDemo.Middleware
         public async Task InvokeAsync(HttpContext context)
         {
             LogContext.PushProperty("UserName", _contextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.Name) ?? "System");
+            LogContext.PushProperty("MethodType", context.Request.Method);
+            LogContext.PushProperty("MethodName", context.Request.Path);
             await _next(context);
         }
     }

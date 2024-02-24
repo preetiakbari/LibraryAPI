@@ -1,6 +1,6 @@
 ﻿namespace LibraryManagementAPIDemo.Models
 {
-    public class Book
+    public class Book : DateClass
     {
         public int Id { get; set; }
         public int AuthorId { get; set; }   

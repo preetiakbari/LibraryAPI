@@ -29,7 +29,7 @@ namespace LibraryManagementAPIDemo
 
             builder.Logging.ClearProviders();
             builder.Logging.AddSerilog(logger);
-            //builder.Host.UseSerilog();  
+            //builder.Host.UseSerilog();
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -87,7 +87,9 @@ namespace LibraryManagementAPIDemo
             
             app.UseAuthentication();
             app.UseAuthorization();
+
             app.UseMiddleware<LogMiddleware>();
+
             app.MapControllers();
 
             app.Run();

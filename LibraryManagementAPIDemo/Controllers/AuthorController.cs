@@ -74,7 +74,7 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 LogContext.PushProperty("UserName", _contextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.Name));
-                Serilog.Log.Information("User Added");
+                Serilog.Log.Information("Author Added");
                 var map = _mapper.Map<Author>(author);
                 map.Name = author.FirstName + " " + author.LastName;
                 _authorRepository.AddAuthor(map);

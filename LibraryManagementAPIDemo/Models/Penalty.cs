@@ -1,6 +1,6 @@
 ﻿namespace LibraryManagementAPIDemo.Models
 {
-    public class Penalty
+    public class Penalty : DateClass
     {
         public int Id { get; set; }
         public int BorrowingId { get; set; }

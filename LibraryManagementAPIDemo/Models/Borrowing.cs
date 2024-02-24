@@ -1,6 +1,6 @@
 ﻿namespace LibraryManagementAPIDemo.Models
 {
-    public class Borrowing
+    public class Borrowing : DateClass
     {
         public int Id { get; set; }
         public int BookId { get; set; }
