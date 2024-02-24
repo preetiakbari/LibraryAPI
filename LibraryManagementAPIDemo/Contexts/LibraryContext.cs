@@ -15,7 +15,28 @@ namespace LibraryManagementAPIDemo.Contexts
         public DbSet<Penalty> Penalty { get; set; }
         public DbSet<User> User { get; set; }
 
-       
+        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            var entries = ChangeTracker
+                .Entries()
+                .Where(e => e.Entity is DateClass && (
+                        e.State == EntityState.Added
+                        || e.State == EntityState.Modified));
+
+            foreach (var entityEntry in entries)
+            {
+                ((DateClass)entityEntry.Entity).UpdatedDate = DateTime.Now;
+
+                if (entityEntry.State == EntityState.Added)
+                {
+                    ((DateClass)entityEntry.Entity).CreatedDate = DateTime.Now;
+                }
+            }
+
+            return await base.SaveChangesAsync();
+        }
+        
+
 
     }
 }

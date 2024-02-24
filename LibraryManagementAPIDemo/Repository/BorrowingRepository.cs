@@ -73,8 +73,8 @@ namespace LibraryManagementAPIDemo.Repository
         }
         public async Task<string> AddBorrowing(Borrowing borrowing)
         {
-            _context.Borrowing.Add(borrowing);
-            _context.SaveChanges();
+            await _context.Borrowing.AddAsync(borrowing);
+            await _context.SaveChangesAsync();
             return "Added SuccessFully";
         }
         public async Task<string> UpdateBorrowing(Borrowing borrowing)
@@ -91,7 +91,7 @@ namespace LibraryManagementAPIDemo.Repository
 
             }
             _context.Borrowing.Update(borrowing);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
             return "Updated SuccessFully";
         }
        

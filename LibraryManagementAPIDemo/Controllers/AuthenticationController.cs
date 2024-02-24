@@ -35,7 +35,7 @@ namespace LibraryManagementAPIDemo.Controllers
         }
 
 
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [HttpPost("Register")]
         public async Task<IActionResult> Register([FromForm] UserDto request)
         {
@@ -64,7 +64,7 @@ namespace LibraryManagementAPIDemo.Controllers
         public async Task<ActionResult<string>> Login([FromForm] UserDto request)   
         {
             var user = _context.User.FirstOrDefault(x => x.UserName.ToLower() == request.UserName.ToLower());
-            if (user.UserName == null)
+            if (user == null)
             {
                 throw new BadHttpRequestException("User not found");
             }   

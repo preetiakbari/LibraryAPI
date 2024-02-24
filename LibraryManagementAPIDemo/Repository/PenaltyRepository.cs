@@ -52,7 +52,7 @@ namespace LibraryManagementAPIDemo.Repository
         }
         public async Task<string> AddPenalty(Penalty penalty)
         {
-            _context.Penalty.Add(penalty);
+            await _context.Penalty.AddAsync(penalty);
             await _context.SaveChangesAsync();
             return "Added SuccessFully";
         }
@@ -60,7 +60,7 @@ namespace LibraryManagementAPIDemo.Repository
         {
             _context.Penalty.Update(penalty);
            await _context.SaveChangesAsync();
-            return "Updated SuccessFully";
+           return "Updated SuccessFully";
         }
        
     }

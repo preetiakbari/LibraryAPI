@@ -44,14 +44,14 @@ namespace LibraryManagementAPIDemo.Repository
         }
         public async Task<string> AddMember(Member member)
         {
-            _context.Member.Add(member);
-            _context.SaveChanges();
+            await _context.Member.AddAsync(member);
+            await _context.SaveChangesAsync();
             return "Added SuccessFully";
         }
         public async Task<string> UpdateMember(Member member)
         {
             _context.Member.Update(member);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
             return "Updated SuccessFully";
         }
        

@@ -114,23 +114,64 @@ public class LibraryStaff
             //var bytes = await System.IO.File.ReadAllBytesAsync(filePath);
             //return File(bytes, contentType, Path.GetFileName(filePath));
         }
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
+using Serilog;
+using Serilog.Context;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
-        "Serilog": {
-"Using": [ "Serilog. Sinks.MSSqlServer" ],
-"MinimumLevel": {
-"Default": "Information",
-"Override": {
-"Microsoft": "Error"
-"WriteTo": [
+public class YourDbContext : DbContext
 {
-"Name": "MSSqlServer",
-"Args": {
-"connectionString": "Data Source=(localdb)\\MSSQLLocalDB; Integrated Security=true; Database-MyDatabase",
-"tableName": "Logs",
-"autoCreateSqlTable": true
+    private readonly ILogger<YourDbContext> _logger;
+
+    public YourDbContext(DbContextOptions<YourDbContext> options, ILogger<YourDbContext> logger) : base(options)
+    {
+        _logger = logger;
+    }
+
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var entries = ChangeTracker
+                .Entries()
+                .Where(e => e.Entity is DateClass && (
+                        e.State == EntityState.Added
+                        || e.State == EntityState.Modified));
+
+            foreach (var entityEntry in entries)
+            {
+                var entity = (DateClass)entityEntry.Entity;
+
+                // Capture original and current values
+                var originalValues = entityEntry.OriginalValues.ToObject();
+                var currentValues = entityEntry.CurrentValues.ToObject();
+
+                entity.UpdatedDate = DateTime.Now;
+
+                if (entityEntry.State == EntityState.Added)
+                {
+                    entity.CreatedDate = DateTime.Now;
+                }
+
+                // Log the changes
+                _logger.LogInformation("Entity {EntityName} with ID {EntityId} was {Action}. Original values: {OriginalValues}, Current values: {CurrentValues}",
+                    entity.GetType().Name, entity.Id, entityEntry.State.ToString(),
+                    JsonConvert.SerializeObject(originalValues), JsonConvert.SerializeObject(currentValues));
+            }
+
+            return await base.SaveChangesAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error occurred while saving changes");
+            throw;
+        }
+    }
 }
-"Name": "MSSqlServer",
-        "Args": {
-          "connectionString": "Server=DESKTOP-6TEOK7F;Database=LibraryAPI;Trusted_Connection=True;TrustServerCertificate=True;",
-          "tableName": "Logs",
-          "autoCreateSqlTable": true
+ssss

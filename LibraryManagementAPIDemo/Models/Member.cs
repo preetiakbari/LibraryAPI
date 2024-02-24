@@ -2,7 +2,7 @@
 
 namespace LibraryManagementAPIDemo.Models
 {
-    public class Member
+    public class Member : DateClass
     {
         public int Id { get; set; }
         public string Name { get; set; }

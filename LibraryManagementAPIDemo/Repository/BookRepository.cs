@@ -55,7 +55,7 @@ namespace LibraryManagementAPIDemo.Repository
             {
                 return "Upload book image";
             };
-            _context.Book.Add(book);
+            await _context.Book.AddAsync(book);
             await _context.SaveChangesAsync();
             return "Book Added Successfully";
         }
@@ -63,7 +63,7 @@ namespace LibraryManagementAPIDemo.Repository
         public async Task<String> UpdateBook(Book book)
         {
             _context.Book.Update(book);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync(); ;
             return "Book Updated Succesfully";
         }
        
