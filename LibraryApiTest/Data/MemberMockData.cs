@@ -7,11 +7,11 @@ using LibraryManagementAPIDemo.Models;
 
 namespace LibraryApiTest.Data
 {
-    public class MemberData
+    public class MemberMockData
     {
-        public static async Task<IEnumerable<Member>> GetAllMember()
+        public static async Task<List<Member>> GetAllMember()
         {
-            IEnumerable<Member> member = new List<Member>()
+            List<Member> member = new List<Member>()
             {
                 new Member()
                 {
@@ -26,6 +26,12 @@ namespace LibraryApiTest.Data
 
             return member;
         }
-        
+
+        public static async Task<List<Member>> GetEmptyMember()
+        {
+            List<Member> member = new List<Member>();
+            return member;
+        }
+
     }
 }

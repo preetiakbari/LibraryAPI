@@ -25,11 +25,6 @@ namespace LibraryManagementAPIDemo.Repository
                                              .Take(pagingModel.PageSize)
                                              .ToList();
 
-
-            if (!items.Any())
-            {
-                return null;
-            }
             return items;
         }
         public async Task<Author> GetAuthorById(int id)
@@ -37,19 +32,16 @@ namespace LibraryManagementAPIDemo.Repository
             Author author = await _context.Author.Where(m => m.Id == id).FirstOrDefaultAsync();
             return author;
         }
-        public async Task<String> AddAuthor(Author author)
+        public async Task AddAuthor(Author author)
         {
             await _context.Author.AddAsync(author);
             await _context.SaveChangesAsync();
-            return "Author Added Succesfully";
         }
-        public async Task<String> UpdateAuthor(Author author)
+        public async Task UpdateAuthor(Author author)
         {
             _context.Author.Update(author);
             await _context.SaveChangesAsync();
-            return "Author Updated Succesfully";
         }
-
 
 
     }

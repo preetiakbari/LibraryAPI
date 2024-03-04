@@ -11,7 +11,7 @@ namespace LibraryManagementAPIDemo.Repository.IRepository
     {
         Task<IEnumerable<Genre>> GetGenres(PagingModel pagingModel, string? search);
         Task<Genre> GetGenreById(int id);
-        Task<string> AddGenre(Genre genre);
-        Task<string> UpdateGenre(Genre genre);
+        Task AddGenre(Genre genre);
+        Task UpdateGenre(Genre genre);
     }
 }

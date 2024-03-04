@@ -24,9 +24,21 @@ namespace LibraryManagementAPIDemo.Repository
         public async Task<IEnumerable<Book>> GetBooks(PagingModel pagingModel, string? search)
         {
             IEnumerable<Book> book = await _context.Book
-                                .Include(a => a.Author)
-                                .Include(g => g.Genre)
-                                .Where(a => search == null || a.Title.ToLower().Contains(search.ToLower())).ToListAsync();
+                        .Include(a => a.Author)
+                        .Include(g => g.Genre)
+                        .Where(a => search == null || a.Title.ToLower().Contains(search.ToLower()) || a.Author.Name.ToLower().Contains(search.ToLower()) || 
+                          a.Genre.Name.ToLower().Contains(search.ToLower()))
+                        .AsNoTracking()
+                        .ToListAsync();
+
+            foreach (var result in book)
+            {
+                int availableBook = await _context.Borrowing.Where(b => b.BookId == result.Id && b.IsReturned == false).CountAsync();
+                int totalCopies = result.TotalCopies;
+
+                int totalAvailableBook = totalCopies - availableBook;
+                result.AvailableBook = totalAvailableBook.ToString(); // Assuming AvailableBook is a property of Book entity
+            }
 
             int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
             int TotalPages = (int)Math.Ceiling(book.Count() / (double)pagingModel.PageSize);
@@ -35,10 +47,6 @@ namespace LibraryManagementAPIDemo.Repository
                                              .Take(pagingModel.PageSize)
                                              .ToList();
 
-            if (!items.Any())
-            {
-                return null;
-            }
             return items;
         }
         public async Task<Book> GetBookById(int id)
@@ -49,22 +57,16 @@ namespace LibraryManagementAPIDemo.Repository
             
             return book;
         }
-        public async Task<string> AddBook(Book book)
+        public async Task AddBook(Book book)
         {
-            if (book == null)
-            {
-                return "Upload book image";
-            };
             await _context.Book.AddAsync(book);
             await _context.SaveChangesAsync();
-            return "Book Added Successfully";
         }
 
-        public async Task<String> UpdateBook(Book book)
+        public async Task UpdateBook(Book book)
         {
             _context.Book.Update(book);
-            await _context.SaveChangesAsync(); ;
-            return "Book Updated Succesfully";
+            await _context.SaveChangesAsync(); 
         }
        
         

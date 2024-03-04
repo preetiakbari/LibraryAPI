@@ -174,4 +174,7 @@ public class YourDbContext : DbContext
         }
     }
 }
-ssss
+
+
+
+mapperMock.Setup(m => m.Map<GetMemberDto>(It.IsAny<Member>())).Returns(new GetMemberDto());

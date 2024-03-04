@@ -11,7 +11,7 @@ namespace LibraryManagementAPIDemo.Repository.IRepository
     {
         Task<IEnumerable<Member>> GetMembers(PagingModel pagingModel, string? search);
         Task<Member> GetMemberById(int id);
-        Task<string> AddMember(Member member);
-        Task<string> UpdateMember(Member member);
+        Task AddMember(Member member);
+        Task UpdateMember(Member member);
     }
 }

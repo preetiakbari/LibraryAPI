@@ -31,10 +31,6 @@ namespace LibraryManagementAPIDemo.Repository
                                              .Take(pagingModel.PageSize)
                                              .ToList();
            
-            if (!items.Any())
-            {
-                return null;
-            }
             return items;
         }
         public async Task<Member> GetMemberById(int id)
@@ -42,17 +38,15 @@ namespace LibraryManagementAPIDemo.Repository
             Member member = _context.Member.Where(m => m.Id == id).FirstOrDefault();
             return member;
         }
-        public async Task<string> AddMember(Member member)
+        public async Task AddMember(Member member)
         {
             await _context.Member.AddAsync(member);
             await _context.SaveChangesAsync();
-            return "Added SuccessFully";
         }
-        public async Task<string> UpdateMember(Member member)
+        public async Task UpdateMember(Member member)
         {
             _context.Member.Update(member);
             await _context.SaveChangesAsync();
-            return "Updated SuccessFully";
         }
        
 

@@ -16,19 +16,17 @@ using Serilog.Context;
 
 namespace LibraryManagementAPIDemo.Controllers
 {
-    [Authorize (Roles ="Admin")]
+    //[Authorize (Roles ="Admin")]
     [Route("api/[controller]/[action]")]
     [ApiController]
     public class AuthorController : ControllerBase
     {
         private readonly IAuthorRepository _authorRepository;
         private readonly IMapper _mapper;
-        private readonly IHttpContextAccessor _contextAccessor;
-        public AuthorController(IAuthorRepository authorRepository, IMapper mapper, IHttpContextAccessor contextAccessor)
+        public AuthorController(IAuthorRepository authorRepository, IMapper mapper)
         {
             _authorRepository = authorRepository;
             _mapper = mapper;
-            _contextAccessor = contextAccessor;
         }
 
         [HttpGet]
@@ -40,13 +38,13 @@ namespace LibraryManagementAPIDemo.Controllers
                 IEnumerable<GetAuthorDto> map = _mapper.Map<IEnumerable<GetAuthorDto>>(author);
                 if (map == null)
                 {
-                    return NotFound();
+                    throw new NotFoundException("Author Not Found");
                 }
                 return Ok(map);
             }
             catch (Exception)
             {
-                throw new BadHttpRequestException("Bad request");
+                throw;
             }
         }
         [HttpGet]
@@ -55,11 +53,10 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var author = await _authorRepository.GetAuthorById(id);
-                GetAuthorDto map = _mapper.Map<GetAuthorDto>(author);
+                IEnumerable<GetAuthorDto> map = _mapper.Map<IEnumerable<GetAuthorDto>>(author);
                 if (map == null)
                 {
-                    //return NotFound();
-                    throw new NotFoundException("Not Found");
+                    throw new NotFoundException("Author Not Found");
                 }
                 return Ok(map);
             }
@@ -73,11 +70,11 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                LogContext.PushProperty("UserName", _contextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.Name));
-                Serilog.Log.Information("Author Added");
+                //LogContext.PushProperty("UserName", _contextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.Name));
+                //Serilog.Log.Information("Author Added");
                 var map = _mapper.Map<Author>(author);
                 map.Name = author.FirstName + " " + author.LastName;
-                _authorRepository.AddAuthor(map);
+                await _authorRepository.AddAuthor(map);
                 return NoContent();
             }
             catch (Exception)
@@ -93,7 +90,7 @@ namespace LibraryManagementAPIDemo.Controllers
             {
                 var map = _mapper.Map<Author>(author);
                 map.Name = author.FirstName + " " + author.LastName;
-                _authorRepository.UpdateAuthor(map);
+                await _authorRepository.UpdateAuthor(map);
                 return NoContent();
             }
             catch (Exception)
@@ -101,23 +98,5 @@ namespace LibraryManagementAPIDemo.Controllers
                 throw;
             }
         }
-
-        //#region Authorwise Book
-        //[HttpGet]
-        //public async Task<IActionResult> AuthorWiseBook(string authorName, [FromQuery] PagingModel pagingModel)
-        //{
-        //    try
-        //    {
-        //        var author = await _bookRepository.GetBooks(pagingModel);
-        //        var author1 = author.Where(a => a.Author.Name.ToLower() == authorName.ToLower()).ToList();
-
-        //        return Ok(author1);
-        //    }
-        //    catch (Exception)
-        //    {
-        //        throw;
-        //    }
-        //}
-        //#endregion
     }
 }

@@ -9,21 +9,21 @@ using LibraryManagementAPIDemo.Repository.IRepository;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using LibraryManagementAPIDemo.Middleware;
+
 
 namespace LibraryManagementAPIDemo.Controllers
 {
-    [Authorize(Roles = "Admin")]
+   // [Authorize(Roles = "Admin")]
     [Route("api/[controller]/[action]")]
     [ApiController]
     public class GenreController : ControllerBase
     {
         private readonly IGenreRepository _genreRepository;
-        private readonly IBookRepository _bookRepository;
         private readonly IMapper _mapper;
-        public GenreController(IGenreRepository genreRepository, IBookRepository bookRepository, IMapper mapper)
+        public GenreController(IGenreRepository genreRepository, IMapper mapper)
         {
             _genreRepository = genreRepository;
-            _bookRepository = bookRepository;
             _mapper = mapper;
         }
 
@@ -36,7 +36,7 @@ namespace LibraryManagementAPIDemo.Controllers
                 IEnumerable<GetGenreDto> mapGenre = _mapper.Map<IEnumerable<GetGenreDto>>(member);
                 if (mapGenre == null)
                 {
-                    return NotFound();
+                    throw new NotFoundException("Genre Not Found");
                 }
                 return Ok(mapGenre);
             }
@@ -50,11 +50,11 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                var genre = _genreRepository.GetGenreById(id);
-                GetGenreDto mapGenre = _mapper.Map<GetGenreDto>(genre);
+                var genre = await _genreRepository.GetGenreById(id);
+                IEnumerable<GetGenreDto> mapGenre = _mapper.Map<IEnumerable<GetGenreDto>>(genre);
                 if (mapGenre == null)
                 {
-                    return NotFound();
+                    throw new NotFoundException("Genre Not Found");
                 }
                 return Ok(mapGenre);
             }
@@ -69,7 +69,7 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var mapGenre = _mapper.Map<Genre>(genre);
-                _genreRepository.AddGenre(mapGenre);
+                await _genreRepository.AddGenre(mapGenre);
                 return NoContent();
             }
             catch (Exception)
@@ -84,7 +84,7 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var mapGenre = _mapper.Map<Genre>(genre);
-                _genreRepository.UpdateGenre(mapGenre);
+                await _genreRepository.UpdateGenre(mapGenre);
                 return NoContent();
             }
            catch(Exception)

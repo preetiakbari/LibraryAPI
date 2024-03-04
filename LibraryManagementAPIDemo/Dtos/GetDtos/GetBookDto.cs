@@ -12,5 +12,6 @@ namespace LibraryManagementAPIDemo.Dtos.GetDtos
         public string ISBN { get; set; }
         public int TotalCopies { get; set; }
         public string BookImage { get; set; }
+        public string AvailableBook {  get; set; }
     }
 }

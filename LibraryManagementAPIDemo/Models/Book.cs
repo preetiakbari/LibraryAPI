@@ -10,6 +10,7 @@
         public string ISBN { get; set; }
         public int TotalCopies { get; set; }
         public string BookImage { get; set; }
+        public string AvailableBook { get; set; }
         public Author Author { get; set; }
         public Genre Genre { get; set; }
     }
