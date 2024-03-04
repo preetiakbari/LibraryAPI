@@ -21,6 +21,7 @@ namespace LibraryManagementAPIDemo.Repository
         {
             IEnumerable<Genre> genre = await _context.Genre
                                         .Where(g => search == null || g.Name.ToLower().Contains(search.ToLower())).ToListAsync();
+
             int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
             int TotalPages = (int)Math.Ceiling(genre.Count() / (double)pagingModel.PageSize);
 
@@ -28,10 +29,6 @@ namespace LibraryManagementAPIDemo.Repository
                                              .Take(pagingModel.PageSize)
                                              .ToList();
 
-            if (!items.Any())
-            {
-                return null;
-            }
             return items;
         }
         public async Task<Genre> GetGenreById(int id)
@@ -39,17 +36,15 @@ namespace LibraryManagementAPIDemo.Repository
             Genre genre = _context.Genre.Where(m => m.Id == id).FirstOrDefault();
             return genre;
         }
-        public async Task<string> AddGenre(Genre genre)
+        public async Task AddGenre(Genre genre)
         {
             await _context.Genre.AddAsync(genre);
             await _context.SaveChangesAsync();
-            return "Added SuccessFully";
         }
-        public async Task<string> UpdateGenre(Genre genre)
+        public async Task UpdateGenre(Genre genre)
         {
             _context.Genre.Update(genre);
             await _context.SaveChangesAsync();
-            return "Updated SuccessFully";
         }
       
     }

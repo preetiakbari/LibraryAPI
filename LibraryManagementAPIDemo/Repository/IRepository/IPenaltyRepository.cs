@@ -10,8 +10,8 @@ namespace LibraryManagementAPIDemo.Repository.IRepository
     {
         Task<IEnumerable<Penalty>> GetPenalty(PagingModel pagingModel, string? search);
         Task<Penalty> GetPenaltyById(int id);
-        Task<string> AddPenalty(Penalty penalty);
-        Task<string> UpdatePenalty(Penalty penalty);
+        Task AddPenalty(Penalty penalty);
+        Task UpdatePenalty(Penalty penalty);
        
     }
 }

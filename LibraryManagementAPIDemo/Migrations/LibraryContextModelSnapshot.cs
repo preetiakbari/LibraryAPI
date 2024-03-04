@@ -60,6 +60,10 @@ namespace LibraryManagementAPIDemo.Migrations
                     b.Property<int>("AuthorId")
                         .HasColumnType("int");
 
+                    b.Property<string>("AvailableBook")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("BookImage")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

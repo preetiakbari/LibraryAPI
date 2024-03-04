@@ -10,7 +10,7 @@ namespace LibraryManagementAPIDemo.Repository.IRepository
     {
         Task<IEnumerable<Book>> GetBooks(PagingModel pagingModel, string? search);
         Task<Book> GetBookById(int id);
-        Task<string> AddBook(Book book);
-        Task<string> UpdateBook(Book book);
+        Task AddBook(Book book);
+        Task UpdateBook(Book book);
     }
 }

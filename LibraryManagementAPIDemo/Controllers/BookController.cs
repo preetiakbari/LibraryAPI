@@ -5,23 +5,22 @@ using LibraryManagementAPIDemo.Dtos.GetDtos;
 using LibraryManagementAPIDemo.Dtos.UpdateDtos;
 using LibraryManagementAPIDemo.Models;
 using LibraryManagementAPIDemo.Repository.IRepository;
+using LibraryManagementAPIDemo.Middleware;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LibraryManagementAPIDemo.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    //[Authorize(Roles = "Admin")]
     [Route("api/[controller]/[action]")]
     [ApiController]
     public class BookController : ControllerBase
     {
         private readonly IBookRepository _bookRepository;
-        private readonly IBorrowingRepository _borrwingRepository;
         private readonly IFileReadBytesRepository _fileReadBytesRepository;
         private readonly IMapper _mapper;
-        public BookController(IBookRepository bookRepository, IBorrowingRepository borrowingRepository, IFileReadBytesRepository fileReadBytesRepository, IMapper mapper)
+        public BookController(IBookRepository bookRepository, IFileReadBytesRepository fileReadBytesRepository, IMapper mapper)
         {
-            _borrwingRepository = borrowingRepository;
             _bookRepository = bookRepository;
             _fileReadBytesRepository = fileReadBytesRepository;
             _mapper = mapper;
@@ -36,7 +35,7 @@ namespace LibraryManagementAPIDemo.Controllers
                 IEnumerable<GetBookDto> map = _mapper.Map<IEnumerable<GetBookDto>>(book);
                 if (map == null)
                 {
-                    return NotFound();
+                    throw new NotFoundException("Book Not Found");
                 }
                 return Ok(map);
             }
@@ -51,15 +50,29 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var book = await _bookRepository.GetBookById(id);
-                GetBookDto map = _mapper.Map<GetBookDto>(book);
+                IEnumerable<GetBookDto> map = _mapper.Map<IEnumerable<GetBookDto>>(book);
                 if (map == null)
                 {
-                    return NotFound();
+                    throw new NotFoundException("Book Not Found");
                 }
                 return Ok(map);
             }
             catch (Exception)
             {
+                throw;
+            }
+        }
+        [HttpGet]
+        public async Task<string> DownloadFile(string url)
+        {
+            try
+            {
+                string result = await _fileReadBytesRepository.DownloadFile(url);
+                return result;
+            }
+            catch (Exception)
+            {
+
                 throw;
             }
         }
@@ -87,6 +100,7 @@ namespace LibraryManagementAPIDemo.Controllers
                     }
 
                     mapBook.BookImage = filePath;
+                    mapBook.AvailableBook = mapBook.TotalCopies.ToString();
                 }
                 await _bookRepository.AddBook(mapBook);
                 return NoContent();
@@ -119,6 +133,7 @@ namespace LibraryManagementAPIDemo.Controllers
                     }
 
                     map.BookImage = filePath;
+                    map.AvailableBook = map.TotalCopies.ToString();
                 }
                 await _bookRepository.UpdateBook(map);
                 return NoContent();
@@ -127,43 +142,7 @@ namespace LibraryManagementAPIDemo.Controllers
             {
                 throw;
             }
-        }
-       
-        [HttpGet]
-        public async Task<IActionResult> BookAvailable(string Title, [FromQuery] PagingModel pagingModel, DateTime? fromDate, DateTime? toDate,string? search)
-        {
-            try
-            {
-                var totalBook = await _bookRepository.GetBooks(pagingModel, search);
-                var totalBook1 = totalBook.Where(b => b.Title.ToLower() == Title.ToLower()).FirstOrDefault().TotalCopies;
-                var availableBook = await _borrwingRepository.GetBorrowing(fromDate, toDate, pagingModel, search);
-                var availableBook1 = availableBook.Where(b => b.Book.Title.ToLower() == Title.ToLower() &&
-                                                    b.ReturnDate == null).Count();
-
-                var book = totalBook1 - availableBook1;
-                return Ok($"Total Available Book : {book}");
-            }
-            catch (Exception)
-            {
-
-                throw;
-            }
-
-        }
-        [HttpGet]
-        public async Task<string> DownloadFile(string url)
-        {
-            try
-            {
-                string result = await _fileReadBytesRepository.DownloadFile(url);
-                return result;
-            }
-            catch (Exception)
-            {
-
-                throw;
-            }
-        }
+        }  
 
     }
 }

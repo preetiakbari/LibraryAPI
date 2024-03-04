@@ -10,7 +10,7 @@ namespace LibraryManagementAPIDemo.Repository.IRepository
     {
         Task<IEnumerable<Borrowing>> GetBorrowing(DateTime? fromDate, DateTime? toDate,PagingModel pagingModel, string? search);
         Task<Borrowing> GetBorrowingById(int id);
-        Task<string> AddBorrowing(Borrowing borrowing);
-        Task<string> UpdateBorrowing(Borrowing borrowing);
+        Task AddBorrowing(Borrowing borrowing);
+        Task UpdateBorrowing(Borrowing borrowing);
     }
 }

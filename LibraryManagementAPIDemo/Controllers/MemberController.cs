@@ -5,13 +5,14 @@ using LibraryManagementAPIDemo.Dtos.GetDtos;
 using LibraryManagementAPIDemo.Dtos.UpdateDtos;
 using LibraryManagementAPIDemo.Models;
 using LibraryManagementAPIDemo.Repository.IRepository;
+using LibraryManagementAPIDemo.Middleware;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LibraryManagementAPIDemo.Controllers
 {
-    [Authorize]
+   // [Authorize]
     [Route("api/[controller]/[action]")]
     [ApiController]
     public class MemberController : ControllerBase
@@ -33,7 +34,7 @@ namespace LibraryManagementAPIDemo.Controllers
                 IEnumerable<GetMemberDto> map = _mapper.Map<IEnumerable<GetMemberDto>>(member);
                 if (map == null)
                 {
-                    return NotFound();
+                    throw new NotFoundException("Member Not Found");
                 }
                 return Ok(map);
             }
@@ -47,11 +48,11 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                var member = _memberRepository.GetMemberById(id);
-                GetMemberDto map = _mapper.Map<GetMemberDto>(member);
+                var member = await _memberRepository.GetMemberById(id);
+                IEnumerable<GetMemberDto> map = _mapper.Map<IEnumerable<GetMemberDto>>(member);
                 if (map == null)
                 {
-                    return NotFound();
+                    throw new NotFoundException("Member Not Found");
                 }
                 return Ok(map);
             }
@@ -67,7 +68,7 @@ namespace LibraryManagementAPIDemo.Controllers
             {
                 var map = _mapper.Map<Member>(member);
                 map.Name = member.FirstName + " " + member.LastName;
-                _memberRepository.AddMember(map);
+                await _memberRepository.AddMember(map);
                 return NoContent();
             }
             catch (Exception)
@@ -83,7 +84,7 @@ namespace LibraryManagementAPIDemo.Controllers
             {
                 var map = _mapper.Map<Member>(member);
                 map.Name = member.FirstName + " " + member.LastName;
-                _memberRepository.UpdateMember(map);
+                await _memberRepository.UpdateMember(map);
                 return NoContent();
             }
             catch (Exception)

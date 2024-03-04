@@ -22,13 +22,13 @@ namespace LibraryManagementAPIDemo
             // Add services to the container.
             builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
-            var logger = new LoggerConfiguration()
-                      .ReadFrom.Configuration(builder.Configuration)
-                      .Enrich.FromLogContext()
-                      .CreateLogger();
+            //var logger = new LoggerConfiguration()
+            //          .ReadFrom.Configuration(builder.Configuration)
+            //          .Enrich.FromLogContext()
+            //          .CreateLogger();
 
-            builder.Logging.ClearProviders();
-            builder.Logging.AddSerilog(logger);
+            //builder.Logging.ClearProviders();
+            //builder.Logging.AddSerilog(logger);
             //builder.Host.UseSerilog();
 
             builder.Services.AddControllers();

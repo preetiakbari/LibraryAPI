@@ -24,7 +24,7 @@ namespace LibraryManagementAPIDemo.Repository
                                             .Include(b => b.Borrowing).ThenInclude(m => m.Member)
                                             .Include(b => b.Borrowing).ThenInclude(b => b.Book)
                                             .Include(b => b.Borrowing).ThenInclude(b => b.Book).ThenInclude(g => g.Genre)
-                                            .Include(b => b.Borrowing).ThenInclude(b => b.Book).ThenInclude(g => g.Author)
+                                            .Include(b => b.Borrowing).ThenInclude(b => b.Book).ThenInclude(g => g.Author).Where(p => p.IssueDate.ToString() == search)
                                             .ToListAsync();
 
             int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
@@ -34,10 +34,6 @@ namespace LibraryManagementAPIDemo.Repository
                                              .Take(pagingModel.PageSize)
                                              .ToList();
             
-            if (!items.Any())
-            {
-                return null;
-            }
             return items;
         }
         public async Task<Penalty> GetPenaltyById(int id)
@@ -50,17 +46,15 @@ namespace LibraryManagementAPIDemo.Repository
             
             return penalty;
         }
-        public async Task<string> AddPenalty(Penalty penalty)
+        public async Task AddPenalty(Penalty penalty)
         {
             await _context.Penalty.AddAsync(penalty);
             await _context.SaveChangesAsync();
-            return "Added SuccessFully";
         }
-        public async Task<string> UpdatePenalty(Penalty penalty)
+        public async Task UpdatePenalty(Penalty penalty)
         {
             _context.Penalty.Update(penalty);
            await _context.SaveChangesAsync();
-           return "Updated SuccessFully";
         }
        
     }

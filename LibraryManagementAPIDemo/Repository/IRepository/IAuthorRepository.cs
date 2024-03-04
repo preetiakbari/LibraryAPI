@@ -10,7 +10,7 @@ namespace LibraryManagementAPIDemo.Repository.IRepository
     {
         Task<IEnumerable<Author>> GetAuthors(PagingModel pagingModel,string? search);
         Task<Author> GetAuthorById(int id);
-        Task<String> AddAuthor(Author author);
-        Task<String> UpdateAuthor(Author author);
+        Task AddAuthor(Author author);
+        Task UpdateAuthor(Author author);
     }
 }

@@ -3,6 +3,7 @@ using LibraryManagementAPIDemo.Dtos;
 using LibraryManagementAPIDemo.Dtos.AddDtos;
 using LibraryManagementAPIDemo.Dtos.GetDtos;
 using LibraryManagementAPIDemo.Dtos.UpdateDtos;
+using LibraryManagementAPIDemo.Middleware;
 using LibraryManagementAPIDemo.Models;
 using LibraryManagementAPIDemo.Repository.IRepository;
 using Microsoft.AspNetCore.Authorization;
@@ -11,7 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LibraryManagementAPIDemo.Controllers
 {
-    [Authorize(Roles = "Admin")]
+   // [Authorize(Roles = "Admin")]
     [Route("api/[controller]/[action]")]
     [ApiController]
     public class PenaltyController : ControllerBase
@@ -34,7 +35,7 @@ namespace LibraryManagementAPIDemo.Controllers
                 IEnumerable<GetPenaltyDto> map = _mapper.Map<IEnumerable<GetPenaltyDto>>(penalty);
                 if (map == null)
                 {
-                    return NotFound();
+                    throw new NotFoundException("Penalty Not Found");
                 }
                 return Ok(map);
             }
@@ -48,11 +49,11 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                var penalty = _penaltyRepository.GetPenaltyById(id);
+                var penalty = await _penaltyRepository.GetPenaltyById(id);
                 GetPenaltyDto map = _mapper.Map<GetPenaltyDto>(penalty);
                 if (map == null)
                 {
-                    return NotFound();
+                    throw new NotFoundException("Penalty Not Found");
                 }
                 return Ok(map);
             }
@@ -67,7 +68,7 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var map = _mapper.Map<Penalty>(penalty);
-                _penaltyRepository.AddPenalty(map);
+                await _penaltyRepository.AddPenalty(map);
                 return NoContent();
             }
             catch (Exception)
@@ -81,7 +82,7 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var map = _mapper.Map<Penalty>(penalty);
-                _penaltyRepository.UpdatePenalty(map);
+                await _penaltyRepository.UpdatePenalty(map);
                 return NoContent();
             }
             catch(Exception)
