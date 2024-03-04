@@ -8,7 +8,7 @@ namespace LibraryManagementAPIDemo.Repository.IRepository
 {
     public interface IBorrowingRepository
     {
-        Task<IEnumerable<Borrowing>> GetBorrowing(DateTime? fromDate, DateTime? toDate,PagingModel pagingModel, string? search);
+        Task<IList<Borrowing>> GetBorrowing(DateTime? fromDate, DateTime? toDate,PagingModel pagingModel, string? search);
         Task<Borrowing> GetBorrowingById(int id);
         Task AddBorrowing(Borrowing borrowing);
         Task UpdateBorrowing(Borrowing borrowing);

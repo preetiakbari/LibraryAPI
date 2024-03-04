@@ -8,7 +8,7 @@ namespace LibraryManagementAPIDemo.Repository.IRepository
 {
     public interface IBookRepository
     {
-        Task<IEnumerable<Book>> GetBooks(PagingModel pagingModel, string? search);
+        Task<IList<Book>> GetBooks(PagingModel pagingModel, string? search);
         Task<Book> GetBookById(int id);
         Task AddBook(Book book);
         Task UpdateBook(Book book);

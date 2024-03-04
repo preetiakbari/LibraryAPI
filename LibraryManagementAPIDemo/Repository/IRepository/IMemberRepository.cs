@@ -9,7 +9,7 @@ namespace LibraryManagementAPIDemo.Repository.IRepository
 {
     public interface IMemberRepository
     {
-        Task<IEnumerable<Member>> GetMembers(PagingModel pagingModel, string? search);
+        Task<IList<Member>> GetMembers(PagingModel pagingModel, string? search);
         Task<Member> GetMemberById(int id);
         Task AddMember(Member member);
         Task UpdateMember(Member member);

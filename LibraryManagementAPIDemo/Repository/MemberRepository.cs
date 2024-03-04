@@ -17,9 +17,9 @@ namespace LibraryManagementAPIDemo.Repository
         {
             _context = context;
         }
-        public async Task<IEnumerable<Member>> GetMembers(PagingModel pagingModel, string? search)
+        public async Task<IList<Member>> GetMembers(PagingModel pagingModel, string? search)
         {
-            IEnumerable<Member> member = await _context.Member
+            IList<Member> member = await _context.Member
                                         .Where(m => search ==  null || m.Name.ToLower().Contains(search.ToLower()) ||
                                         m.Email.ToLower().Contains(search.ToLower()) ||
                                         m.PhoneNumber.ToLower().Contains(search.ToLower())).ToListAsync();
@@ -27,7 +27,7 @@ namespace LibraryManagementAPIDemo.Repository
             int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
             int TotalPages = (int)Math.Ceiling(member.Count() / (double)pagingModel.PageSize);
 
-            IEnumerable<Member> items = member.Skip((CurrentPage - 1) * pagingModel.PageSize)
+            IList<Member> items = member.Skip((CurrentPage - 1) * pagingModel.PageSize)
                                              .Take(pagingModel.PageSize)
                                              .ToList();
            

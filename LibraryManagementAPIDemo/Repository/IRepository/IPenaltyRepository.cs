@@ -8,7 +8,7 @@ namespace LibraryManagementAPIDemo.Repository.IRepository
 {
     public interface IPenaltyRepository
     {
-        Task<IEnumerable<Penalty>> GetPenalty(PagingModel pagingModel, string? search);
+        Task<IList<Penalty>> GetPenalty(PagingModel pagingModel, string? search);
         Task<Penalty> GetPenaltyById(int id);
         Task AddPenalty(Penalty penalty);
         Task UpdatePenalty(Penalty penalty);

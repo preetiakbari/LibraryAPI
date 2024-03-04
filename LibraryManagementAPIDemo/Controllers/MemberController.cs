@@ -31,7 +31,7 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var member = await _memberRepository.GetMembers(pagingModel, search);
-                IEnumerable<GetMemberDto> map = _mapper.Map<IEnumerable<GetMemberDto>>(member);
+                IList<GetMemberDto> map = _mapper.Map<IList<GetMemberDto>>(member);
                 if (map == null)
                 {
                     throw new NotFoundException("Member Not Found");
@@ -49,7 +49,7 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var member = await _memberRepository.GetMemberById(id);
-                IEnumerable<GetMemberDto> map = _mapper.Map<IEnumerable<GetMemberDto>>(member);
+                GetMemberDto map = _mapper.Map<GetMemberDto>(member);
                 if (map == null)
                 {
                     throw new NotFoundException("Member Not Found");
@@ -72,7 +72,7 @@ namespace LibraryManagementAPIDemo.Controllers
                 return NoContent();
             }
             catch (Exception)
-            {
+            { 
                 throw;
             }
 

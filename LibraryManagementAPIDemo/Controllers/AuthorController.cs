@@ -35,8 +35,8 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var author = await _authorRepository.GetAuthors(pagingModel, search);
-                IEnumerable<GetAuthorDto> map = _mapper.Map<IEnumerable<GetAuthorDto>>(author);
-                if (map == null)
+                IList<GetAuthorDto> map = _mapper.Map<IList<GetAuthorDto>>(author);
+                if (map is null)
                 {
                     throw new NotFoundException("Author Not Found");
                 }
@@ -53,7 +53,7 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var author = await _authorRepository.GetAuthorById(id);
-                IEnumerable<GetAuthorDto> map = _mapper.Map<IEnumerable<GetAuthorDto>>(author);
+                GetAuthorDto map = _mapper.Map<GetAuthorDto>(author);
                 if (map == null)
                 {
                     throw new NotFoundException("Author Not Found");
@@ -70,8 +70,6 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                //LogContext.PushProperty("UserName", _contextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.Name));
-                //Serilog.Log.Information("Author Added");
                 var map = _mapper.Map<Author>(author);
                 map.Name = author.FirstName + " " + author.LastName;
                 await _authorRepository.AddAuthor(map);

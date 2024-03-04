@@ -32,7 +32,7 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var book = await _bookRepository.GetBooks(pagingModel,search);
-                IEnumerable<GetBookDto> map = _mapper.Map<IEnumerable<GetBookDto>>(book);
+                IList<GetBookDto> map = _mapper.Map<IList<GetBookDto>>(book);
                 if (map == null)
                 {
                     throw new NotFoundException("Book Not Found");
@@ -50,7 +50,7 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var book = await _bookRepository.GetBookById(id);
-                IEnumerable<GetBookDto> map = _mapper.Map<IEnumerable<GetBookDto>>(book);
+                GetBookDto map = _mapper.Map<GetBookDto>(book);
                 if (map == null)
                 {
                     throw new NotFoundException("Book Not Found");

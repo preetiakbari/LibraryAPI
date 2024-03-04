@@ -17,15 +17,15 @@ namespace LibraryManagementAPIDemo.Repository
         {
             _context = context;
         }
-        public async Task<IEnumerable<Genre>> GetGenres(PagingModel pagingModel, string? search)
+        public async Task<IList<Genre>> GetGenres(PagingModel pagingModel, string? search)
         {
-            IEnumerable<Genre> genre = await _context.Genre
+            IList<Genre> genre = await _context.Genre
                                         .Where(g => search == null || g.Name.ToLower().Contains(search.ToLower())).ToListAsync();
 
             int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
             int TotalPages = (int)Math.Ceiling(genre.Count() / (double)pagingModel.PageSize);
 
-            IEnumerable<Genre> items = genre.Skip((CurrentPage - 1) * pagingModel.PageSize)
+            IList<Genre> items = genre.Skip((CurrentPage - 1) * pagingModel.PageSize)
                                              .Take(pagingModel.PageSize)
                                              .ToList();
 

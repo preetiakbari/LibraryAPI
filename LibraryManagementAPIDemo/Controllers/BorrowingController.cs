@@ -26,13 +26,13 @@ namespace LibraryManagementAPIDemo.Controllers
             _mapper = mapper;
         }
         [HttpGet]
-        public async Task<IActionResult> GetBorrowing([FromQuery]PagingModel pagingModel, DateTime? fromDate, DateTime? toDate, string? search)
+        public async Task<IActionResult> GetBorrowing([FromQuery] PagingModel pagingModel, DateTime? fromDate, DateTime? toDate, string? search)
         {
             try
             {
                 var borrowing = await _borrowingRepository.GetBorrowing(fromDate,toDate,pagingModel,search);
-                IEnumerable<GetBorrowingDto> mapBorrowing = _mapper.Map<IEnumerable<GetBorrowingDto>>(borrowing);
-                if (!mapBorrowing.Any())
+                IList<GetBorrowingDto> mapBorrowing = _mapper.Map<IList<GetBorrowingDto>>(borrowing);
+                if (mapBorrowing == null)
                 {
                     throw new NotFoundException("Borrowing Not Found");
                 }
@@ -49,7 +49,7 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var borrowing = await _borrowingRepository.GetBorrowingById(id);
-                IEnumerable<GetBorrowingDto> mapBorrowing = _mapper.Map<IEnumerable<GetBorrowingDto>>(borrowing);
+                GetBorrowingDto mapBorrowing = _mapper.Map<GetBorrowingDto>(borrowing);
                 if (mapBorrowing == null)
                 {
                     throw new NotFoundException("Borrowing Not Found");

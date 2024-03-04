@@ -21,9 +21,9 @@ namespace LibraryManagementAPIDemo.Repository
             _context = context;
             _mapper = mapper;
         }
-        public async Task<IEnumerable<Book>> GetBooks(PagingModel pagingModel, string? search)
+        public async Task<IList<Book>> GetBooks(PagingModel pagingModel, string? search)
         {
-            IEnumerable<Book> book = await _context.Book
+            IList<Book> book = await _context.Book
                         .Include(a => a.Author)
                         .Include(g => g.Genre)
                         .Where(a => search == null || a.Title.ToLower().Contains(search.ToLower()) || a.Author.Name.ToLower().Contains(search.ToLower()) || 
@@ -43,7 +43,7 @@ namespace LibraryManagementAPIDemo.Repository
             int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
             int TotalPages = (int)Math.Ceiling(book.Count() / (double)pagingModel.PageSize);
 
-            IEnumerable<Book> items = book.Skip((CurrentPage - 1) * pagingModel.PageSize)
+            IList<Book> items = book.Skip((CurrentPage - 1) * pagingModel.PageSize)
                                              .Take(pagingModel.PageSize)
                                              .ToList();
 

@@ -22,9 +22,9 @@ namespace LibraryManagementAPIDemo.Repository
             _penaltyRepository = penaltyRepository;
             _bookRepository = bookRepository;
         }
-        public async Task<IEnumerable<Borrowing>> GetBorrowing(DateTime? fromDate, DateTime? toDate, PagingModel pagingModel, string? search)
+        public async Task<IList<Borrowing>> GetBorrowing(DateTime? fromDate, DateTime? toDate, PagingModel pagingModel, string? search)
         {
-            IEnumerable<Borrowing> borrowing = await _context.Borrowing
+            IList<Borrowing> borrowing = await _context.Borrowing
                                 .Include(m => m.Member)
                                 .Include(b => b.Book).ThenInclude(a => a.Author)
                                 .Include(b => b.Book).ThenInclude(b => b.Genre)
@@ -37,7 +37,7 @@ namespace LibraryManagementAPIDemo.Repository
           
             int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
             int TotalPages = (int)Math.Ceiling(borrowing.Count() / (double)pagingModel.PageSize);
-            IEnumerable<Borrowing> items = borrowing
+            IList<Borrowing> items = borrowing
                                              .Skip((CurrentPage - 1) * pagingModel.PageSize)
                                              .Take(pagingModel.PageSize)
                                              .ToList();
