@@ -9,7 +9,7 @@ namespace LibraryManagementAPIDemo.Repository.IRepository
 {
     public interface IGenreRepository
     {
-        Task<IEnumerable<Genre>> GetGenres(PagingModel pagingModel, string? search);
+        Task<IList<Genre>> GetGenres(PagingModel pagingModel, string? search);
         Task<Genre> GetGenreById(int id);
         Task AddGenre(Genre genre);
         Task UpdateGenre(Genre genre);

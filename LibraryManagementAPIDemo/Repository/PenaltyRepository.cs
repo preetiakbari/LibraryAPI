@@ -18,19 +18,20 @@ namespace LibraryManagementAPIDemo.Repository
         {
             _context = context;
         }
-        public async Task<IEnumerable<Penalty>> GetPenalty(PagingModel pagingModel, string? search)
+        public async Task<IList<Penalty>> GetPenalty(PagingModel pagingModel, string? search)
         {
-            IEnumerable<Penalty> penalty = await _context.Penalty
+            IList<Penalty> penalty = await _context.Penalty
                                             .Include(b => b.Borrowing).ThenInclude(m => m.Member)
                                             .Include(b => b.Borrowing).ThenInclude(b => b.Book)
                                             .Include(b => b.Borrowing).ThenInclude(b => b.Book).ThenInclude(g => g.Genre)
-                                            .Include(b => b.Borrowing).ThenInclude(b => b.Book).ThenInclude(g => g.Author).Where(p => p.IssueDate.ToString() == search)
+                                            .Include(b => b.Borrowing).ThenInclude(b => b.Book).ThenInclude(g => g.Author)
+                                            .Where(p => search == null || p.IssueDate.ToString() == search)
                                             .ToListAsync();
 
             int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
             int TotalPages = (int)Math.Ceiling(penalty.Count() / (double)pagingModel.PageSize);
 
-            IEnumerable<Penalty> items = penalty.Skip((CurrentPage - 1) * pagingModel.PageSize)
+            IList<Penalty> items = penalty.Skip((CurrentPage - 1) * pagingModel.PageSize)
                                              .Take(pagingModel.PageSize)
                                              .ToList();
             

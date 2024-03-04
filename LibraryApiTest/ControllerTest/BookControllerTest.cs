@@ -14,23 +14,37 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using LibraryManagementAPIDemo.Repository;
+using LibraryManagementAPIDemo.Mappers;
 
 namespace LibraryApiTest.ControllerTest
 {
     public class BookControllerTest
     {
+        private readonly IMapper _mapper;
+        public BookControllerTest()
+        {
+            if (_mapper == null)
+            {
+                var mappingConfig = new MapperConfiguration(mc =>
+                {
+                    mc.AddProfile(new MapperProfile());
+                });
+                IMapper mapper = mappingConfig.CreateMapper();
+                _mapper = mapper;
+            }
+        }
         PagingModel pagingModelMock = new PagingModel()
         {
             PageNumber = 1,
             PageSize = 10,
         };
         [Fact]
-        public async void GetAllBooksTest_200StatusCode()
+        public async Task GetAllBooksTest_200StatusCode()
         {
             var bookRepositoryMock = new Mock<IBookRepository>();
             bookRepositoryMock.Setup(i => i.GetBooks(pagingModelMock, null)).ReturnsAsync(await BookMockData.GetBooks());
 
-            BookController bookController = new BookController(bookRepositoryMock.Object ,new Mock<IFileReadBytesRepository>().Object, new Mock<IMapper>().Object);
+            BookController bookController = new BookController(bookRepositoryMock.Object ,new Mock<IFileReadBytesRepository>().Object, _mapper);
 
             var data = await bookController.GetBooks(pagingModelMock, null);
             var result = data as ObjectResult;
@@ -45,13 +59,12 @@ namespace LibraryApiTest.ControllerTest
             var bookRepositoryMock = new Mock<IBookRepository>();
             bookRepositoryMock.Setup(i => i.GetBookById(1)).ReturnsAsync((await BookMockData.GetBooks())[0]);
 
-            BookController bookController = new BookController(bookRepositoryMock.Object, new Mock<IFileReadBytesRepository>().Object, new Mock<IMapper>().Object);
+            BookController bookController = new BookController(bookRepositoryMock.Object, new Mock<IFileReadBytesRepository>().Object,_mapper);
 
             var data = await bookController.GetBookById(1);
             var result = data as ObjectResult;
 
             Assert.Equal(200, result.StatusCode);
-
         }
         [Fact]
         public async Task DownloadFileTestCase()
@@ -63,12 +76,11 @@ namespace LibraryApiTest.ControllerTest
             fileReadBytesRepositoryMock.Setup(repo => repo.DownloadFile(url))
                                        .ReturnsAsync(expectedBase64String);
 
-            var mapperMock = new Mock<IMapper>();
 
             var bookController = new BookController(
                 new Mock<IBookRepository>().Object,
                 fileReadBytesRepositoryMock.Object,
-                mapperMock.Object
+                _mapper
             );
 
             var result = await bookController.DownloadFile(url);

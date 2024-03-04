@@ -15,8 +15,12 @@ namespace LibraryManagementAPIDemo.Mappers
             CreateMap<UpdateMemberDto, Member>().ReverseMap();
 
             CreateMap<Author, GetAuthorDto>().ReverseMap();
-            CreateMap<AddAuthorDto, Author>().ReverseMap();
-           CreateMap<UpdateAuthorDto, Author>().ReverseMap();
+            CreateMap<AddAuthorDto, Author>().ReverseMap()
+                .AfterMap((entity, dto) =>
+                {
+                    entity.Name = dto.FirstName + " " + dto.LastName;
+                });
+            CreateMap<UpdateAuthorDto, Author>().ReverseMap();
 
             CreateMap<Book, GetBookDto>().ReverseMap();
             CreateMap<AddBookDto, Book>().ReverseMap();

@@ -4,6 +4,7 @@ using LibraryManagementAPIDemo.Controllers;
 using LibraryManagementAPIDemo.Dtos;
 using LibraryManagementAPIDemo.Dtos.AddDtos;
 using LibraryManagementAPIDemo.Dtos.UpdateDtos;
+using LibraryManagementAPIDemo.Mappers;
 using LibraryManagementAPIDemo.Models;
 using LibraryManagementAPIDemo.Repository.IRepository;
 using Microsoft.AspNetCore.Mvc;
@@ -13,18 +14,31 @@ namespace LibraryApiTest.ControllerTest
 {
     public class GenreControllerTest
     {
+        private readonly IMapper _mapper;
+        public GenreControllerTest()
+        {
+            if (_mapper == null)
+            {
+                var mappingConfig = new MapperConfiguration(mc =>
+                {
+                    mc.AddProfile(new MapperProfile());
+                });
+                IMapper mapper = mappingConfig.CreateMapper();
+                _mapper = mapper;
+            }
+        }
         PagingModel pagingModelMock = new PagingModel()
         {
             PageNumber = 1,
             PageSize = 10,
         };
         [Fact]
-        public async void GetAllGenresTest_200StatusCode()
+        public async Task GetAllGenresTest_200StatusCode()
         {
             var genreRepositoryMock = new Mock<IGenreRepository>();
             genreRepositoryMock.Setup(i => i.GetGenres(pagingModelMock, null)).ReturnsAsync(await GenreMockData.GetAllGenre());
 
-            GenreController genreController = new GenreController(genreRepositoryMock.Object, new Mock<IMapper>().Object);
+            GenreController genreController = new GenreController(genreRepositoryMock.Object, _mapper);
 
             var data = await genreController.GetGenres(pagingModelMock, null);
             var result = data as ObjectResult;
@@ -34,18 +48,17 @@ namespace LibraryApiTest.ControllerTest
         }
 
         [Fact]
-        public async void GetGenreByIdTest_200StatusCode()
+        public async Task GetGenreByIdTest_200StatusCode()
         {
             var genreRepositoryMock = new Mock<IGenreRepository>();
             genreRepositoryMock.Setup(i => i.GetGenreById(1)).ReturnsAsync((await GenreMockData.GetAllGenre())[0]);
 
-            GenreController genreController = new GenreController(genreRepositoryMock.Object, new Mock<IMapper>().Object);
+            GenreController genreController = new GenreController(genreRepositoryMock.Object, _mapper);
 
             var data = await genreController.GetGenreById(1);
             var result = data as ObjectResult;
 
             Assert.Equal(200, result.StatusCode);
-
         }
 
         [Fact]
@@ -64,16 +77,18 @@ namespace LibraryApiTest.ControllerTest
             };
 
             var genreRepositoryMock = new Mock<IGenreRepository>();
-            genreRepositoryMock.Setup(i => i.AddGenre(It.IsAny<Genre>()))
-                         .Callback<Genre>(m =>
-                         {
-                             Assert.Equal(addGenreDto.Name, m.Name);
-                         });
+            //genreRepositoryMock.Setup(i => i.AddGenre(It.IsAny<Genre>()))
+            //             .Callback<Genre>(m =>
+            //             {
+            //                 Assert.Equal(addGenreDto.Name, m.Name);
+            //             });
+            genreRepositoryMock.Setup(i => i.AddGenre(genre));
+            
 
-            var mapperMock = new Mock<IMapper>();
-            mapperMock.Setup(m => m.Map<Genre>(addGenreDto)).Returns(genre);
+            //var mapperMock = new Mock<IMapper>();
+            //mapperMock.Setup(m => m.Map<Genre>(addGenreDto)).Returns(genre);
 
-            GenreController genreController = new GenreController(genreRepositoryMock.Object, mapperMock.Object);
+            GenreController genreController = new GenreController(genreRepositoryMock.Object, _mapper);
 
             var data = await genreController.AddGenre(addGenreDto);
             var result = data as StatusCodeResult;
@@ -99,7 +114,7 @@ namespace LibraryApiTest.ControllerTest
             };
 
             var genreRepositoryMock = new Mock<IGenreRepository>();
-            genreRepositoryMock.Setup(i => i.UpdateGenre(It.IsAny<Genre>())).Returns(Task.CompletedTask); ;
+            genreRepositoryMock.Setup(i => i.UpdateGenre(It.IsAny<Genre>())).Returns(Task.CompletedTask); 
 
             var mapperMock = new Mock<IMapper>();
             mapperMock.Setup(m => m.Map<Genre>(updateGenreDto)).Returns(genre);

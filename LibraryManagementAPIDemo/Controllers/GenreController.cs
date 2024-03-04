@@ -32,8 +32,8 @@ namespace LibraryManagementAPIDemo.Controllers
         {
             try
             {
-                var member = await _genreRepository.GetGenres(pagingModel,search);
-                IEnumerable<GetGenreDto> mapGenre = _mapper.Map<IEnumerable<GetGenreDto>>(member);
+                var genre = await _genreRepository.GetGenres(pagingModel,search);
+                IList<GetGenreDto> mapGenre = _mapper.Map<IList<GetGenreDto>>(genre);
                 if (mapGenre == null)
                 {
                     throw new NotFoundException("Genre Not Found");
@@ -51,7 +51,7 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var genre = await _genreRepository.GetGenreById(id);
-                IEnumerable<GetGenreDto> mapGenre = _mapper.Map<IEnumerable<GetGenreDto>>(genre);
+                GetGenreDto mapGenre = _mapper.Map<GetGenreDto>(genre);
                 if (mapGenre == null)
                 {
                     throw new NotFoundException("Genre Not Found");

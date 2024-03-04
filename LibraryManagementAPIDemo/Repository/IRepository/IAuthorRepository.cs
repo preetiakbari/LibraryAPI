@@ -8,7 +8,7 @@ namespace LibraryManagementAPIDemo.Repository.IRepository
 {
     public interface IAuthorRepository
     {
-        Task<IEnumerable<Author>> GetAuthors(PagingModel pagingModel,string? search);
+        Task<IList<Author>> GetAuthors(PagingModel pagingModel,string? search);
         Task<Author> GetAuthorById(int id);
         Task AddAuthor(Author author);
         Task UpdateAuthor(Author author);

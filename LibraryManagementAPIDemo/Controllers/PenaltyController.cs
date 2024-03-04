@@ -32,7 +32,7 @@ namespace LibraryManagementAPIDemo.Controllers
             try
             {
                 var penalty =  await _penaltyRepository.GetPenalty(pagingModel, search);
-                IEnumerable<GetPenaltyDto> map = _mapper.Map<IEnumerable<GetPenaltyDto>>(penalty);
+                IList<GetPenaltyDto> map = _mapper.Map<IList<GetPenaltyDto>>(penalty);
                 if (map == null)
                 {
                     throw new NotFoundException("Penalty Not Found");
