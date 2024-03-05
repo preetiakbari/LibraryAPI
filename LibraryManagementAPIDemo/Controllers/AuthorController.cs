@@ -2,6 +2,7 @@
 using System.Diagnostics.Contracts;
 using System.Security.Claims;
 using AutoMapper;
+using LibraryManagementAPIDemo.Contexts;
 using LibraryManagementAPIDemo.Dtos;
 using LibraryManagementAPIDemo.Dtos.AddDtos;
 using LibraryManagementAPIDemo.Dtos.GetDtos;
@@ -66,12 +67,12 @@ namespace LibraryManagementAPIDemo.Controllers
             }
         }
         [HttpPost]
-        public async Task<IActionResult> AddAuthor([FromForm] AddAuthorDto author)
+        public async Task<IActionResult> AddAuthor([FromForm] AddAuthorDto authordto)
         {
             try
             {
-                var map = _mapper.Map<Author>(author);
-                map.Name = author.FirstName + " " + author.LastName;
+                var map = _mapper.Map<Author>(authordto);
+                map.Name = authordto.FirstName + " " + authordto.LastName;
                 await _authorRepository.AddAuthor(map);
                 return NoContent();
             }
@@ -82,14 +83,32 @@ namespace LibraryManagementAPIDemo.Controllers
 
         }
         [HttpPut]
-        public async Task<IActionResult> UpdateAuthor([FromForm] UpdateAuthorDto author)
+        public async Task<IActionResult> UpdateAuthor([FromForm] UpdateAuthorDto authordto)
         {
             try
             {
-                var map = _mapper.Map<Author>(author);
-                map.Name = author.FirstName + " " + author.LastName;
-                await _authorRepository.UpdateAuthor(map);
-                return NoContent();
+                var existAuthor = await _authorRepository.GetAuthorById(authordto.Id);
+
+
+                if (existAuthor != null)
+                {
+                    existAuthor.UpdateAuthor(authordto.FirstName, authordto.LastName, authordto.Nationality);
+
+                    //existAuthor.Name = author.FirstName + " " + author.LastName;
+                    //existAuthor.Nationality = author.Nationality;
+
+                    //existAuthor = _mapper.Map<Author>(authordto);
+                    //var map = _mapper.Map<Author>(author);
+                    //existAuthor.Name = authordto.FirstName + " " + authordto.LastName; notworking
+
+                    await _authorRepository.UpdateAuthor(existAuthor);
+                    return NoContent();
+                }
+                else
+                {
+                    throw new BadRequestException("Author was not Found");
+                }
+                
             }
             catch (Exception)
             {

@@ -70,11 +70,11 @@ namespace LibraryApiTest.ControllerTest
         public async Task DownloadFileTestCase()
         {
             string url = "C:\\Users\\om\\source\\repos\\LibraryAPI\\LibraryManagementAPIDemo\\uploads\\Screenshot (45).png";
-            string expectedBase64String = "dummyBase64String"; 
+            string base64String = ""; 
 
             var fileReadBytesRepositoryMock = new Mock<IFileReadBytesRepository>();
             fileReadBytesRepositoryMock.Setup(repo => repo.DownloadFile(url))
-                                       .ReturnsAsync(expectedBase64String);
+                                       .ReturnsAsync(base64String);
 
 
             var bookController = new BookController(
@@ -86,7 +86,7 @@ namespace LibraryApiTest.ControllerTest
             var result = await bookController.DownloadFile(url);
 
             Assert.NotNull(result);
-            Assert.Equal(expectedBase64String, result);
+            Assert.Equal(base64String, result);
 
         }
         [Fact]

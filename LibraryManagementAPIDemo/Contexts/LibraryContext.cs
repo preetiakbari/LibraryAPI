@@ -1,5 +1,8 @@
-﻿using LibraryManagementAPIDemo.Models;
+﻿using LibraryManagementAPIDemo.Dtos.UpdateDtos;
+using LibraryManagementAPIDemo.Models;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
+using Serilog.Context;
 
 namespace LibraryManagementAPIDemo.Contexts
 {
@@ -33,10 +36,17 @@ namespace LibraryManagementAPIDemo.Contexts
                 }
             }
 
+            //foreach (var entry in entries)
+            //{
+            //    var entityType = entry.Entity.GetType().Name;
+            //    //var beforeObject = entry.State == EntityState.Modified ? JsonConvert.SerializeObject(entry.OriginalValues.ToObject()) : null;
+            //    var afterObject = JsonConvert.SerializeObject(entry.CurrentValues.ToObject());
+
+            //    //LogContext.PushProperty("BeforeObject",beforeObject);
+            //    LogContext.PushProperty("AfterObject", afterObject);
+
+            //}
             return await base.SaveChangesAsync();
         }
-        
-
-
     }
 }

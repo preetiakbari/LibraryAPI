@@ -10,9 +10,11 @@ namespace LibraryManagementAPIDemo.Repository
     public class AuthorRepository : IAuthorRepository
     {
         private readonly LibraryContext _context;
-        public AuthorRepository(LibraryContext context)
+        private readonly ILogger<AuthorRepository> _logger;
+        public AuthorRepository(LibraryContext context, ILogger<AuthorRepository> logger)
         {
             _context = context;
+            _logger = logger;
         }
         public async Task<IList<Author>> GetAuthors(PagingModel pagingModel, string? search)
         {
@@ -32,7 +34,13 @@ namespace LibraryManagementAPIDemo.Repository
         {
             try
             {
-                Author author = await _context.Author.Where(m => m.Id == id).FirstOrDefaultAsync() ?? throw new NotFoundException("Author Not Found");
+                Author author = await _context.Author.Where(m => m.Id == id).FirstOrDefaultAsync();
+                //?? throw new NotFoundException("Author Not Found");
+
+                if(author == null)
+                {
+                    throw new NotFoundException("Author Not Found");
+                }
                 return author;
             }
             catch (Exception)
@@ -43,11 +51,15 @@ namespace LibraryManagementAPIDemo.Repository
         public async Task AddAuthor(Author author)
         {
             await _context.Author.AddAsync(author);
+            CustomLog.LogObject(_context, _logger);
             await _context.SaveChangesAsync();
         }
         public async Task UpdateAuthor(Author author)
         {
+            //var customLog = new CustomLog();
+            //var authorEntry = _context.Entry(author);
             _context.Author.Update(author);
+            CustomLog.LogObject(_context, _logger);
             await _context.SaveChangesAsync();
         }
     }

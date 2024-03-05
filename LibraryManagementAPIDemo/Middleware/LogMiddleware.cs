@@ -18,6 +18,7 @@ namespace LibraryManagementAPIDemo.Middleware
             LogContext.PushProperty("MethodType", context.Request.Method);
             LogContext.PushProperty("MethodName", context.Request.Path);
             await _next(context);
+
         }
     }
 }
