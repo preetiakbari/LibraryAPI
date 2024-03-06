@@ -11,7 +11,7 @@ namespace LibraryApiTest.Data
     {
         public static async Task<List<Author>> GetAllAuthor()
         {
-            List<Author> genre = new List<Author>()
+            List<Author> author = new List<Author>()
             {
                 new Author()
                 {
@@ -27,7 +27,12 @@ namespace LibraryApiTest.Data
                 }
 
             };
-            return genre;
+            return author;
+        }
+        public static async Task<List<Author>> GetEmptyAuthor()
+        {
+            List<Author> author = new List<Author>();
+            return author;
         }
     }
 }
