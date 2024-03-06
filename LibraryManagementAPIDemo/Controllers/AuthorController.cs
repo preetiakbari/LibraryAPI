@@ -37,17 +37,19 @@ namespace LibraryManagementAPIDemo.Controllers
             {
                 var author = await _authorRepository.GetAuthors(pagingModel, search);
                 IList<GetAuthorDto> map = _mapper.Map<IList<GetAuthorDto>>(author);
-                if (map is null)
+                if (map.Count() == 0)
                 {
-                    throw new NotFoundException("Author Not Found");
+                    //return NotFound(map);
+                    throw new NotFoundException("Authors data is empty");
+
                 }
                 return Ok(map);
-            }
+        }
             catch (Exception)
             {
                 throw;
             }
-        }
+}
         [HttpGet]
         public async Task<IActionResult> GetAuthorById(int id)
         {

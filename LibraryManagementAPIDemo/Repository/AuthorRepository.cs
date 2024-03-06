@@ -18,29 +18,30 @@ namespace LibraryManagementAPIDemo.Repository
         }
         public async Task<IList<Author>> GetAuthors(PagingModel pagingModel, string? search)
         {
-            IList<Author> author = await _context.Author.Where(a => search == null || a.Name.ToLower().Contains(search.ToLower()) || a.Nationality.ToLower().Contains(search.ToLower())).ToListAsync();
+            
+                IList<Author> author = await _context.Author.Where(a => search == null || a.Name.ToLower().Contains(search.ToLower()) || a.Nationality.ToLower().Contains(search.ToLower())).ToListAsync();
 
-            int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
-            int TotalPages = (int)Math.Ceiling(author.Count() / (double)pagingModel.PageSize);
+                int CurrentPage = pagingModel.PageNumber > 1 ? pagingModel.PageNumber : 1;
+                int TotalPages = (int)Math.Ceiling(author.Count() / (double)pagingModel.PageSize);
 
 
-            IList<Author> items = author.Skip((CurrentPage - 1) * pagingModel.PageSize)
-                                             .Take(pagingModel.PageSize)
-                                             .ToList();
-
-            return items;
+                IList<Author> items = author.Skip((CurrentPage - 1) * pagingModel.PageSize)
+                                                 .Take(pagingModel.PageSize)
+                                                 .ToList();
+              
+                return items;
+          
         }
         public async Task<Author> GetAuthorById(int id)
         {
             try
             {
-                Author author = await _context.Author.Where(m => m.Id == id).FirstOrDefaultAsync();
-                //?? throw new NotFoundException("Author Not Found");
+                Author author = await _context.Author.Where(m => m.Id == id).FirstOrDefaultAsync() ?? throw new NotFoundException("Author Not Found");
 
-                if(author == null)
-                {
-                    throw new NotFoundException("Author Not Found");
-                }
+                //if(author == null)
+                //{
+                //    throw new NotFoundException("Author Not Found");
+                //}
                 return author;
             }
             catch (Exception)
